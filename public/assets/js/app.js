@@ -1402,7 +1402,6 @@
     clearTimeout(lgVT);
     lgVT = setTimeout(() => {
       const x = chart.scales.x, now = Date.now(); let from = Math.round(x.min), to = Math.round(x.max);
-      if (to > now) { from -= to - now; to = now; }
       if (!LG.base) LG.base = { preset: LG.preset, from: LG.from, to: LG.to };   // จำช่วงเดิมไว้ให้ปุ่ม รีเซ็ตซูม
       LG.preset = 0; LG.from = from; LG.to = to; saveLG(); lgSyncInputs(); lgOff = 0; lgLoad();
     }, 350);
@@ -1798,7 +1797,19 @@
   }
   function gpView({ chart }) {
     clearTimeout(gpVT);
-    gpVT = setTimeout(() => { if (!GP) return; const x = chart.scales.x, now = Date.now(); let from = Math.round(x.min), to = Math.round(x.max); if (to > now) { from -= to - now; to = now; } GP.preset = 0; GP.from = from; GP.to = to; GP.off = 0; gpDraw(); }, 350);
+    gpVT = setTimeout(() => {
+      if (!GP) return;
+      const x = chart.scales.x;
+      const from = Math.round(x.min), to = Math.round(x.max);
+      if (!(to > from)) return;
+      GP.preset = 0; GP.from = from; GP.to = to; GP.off = 0;
+      const fEl = $('#gp-from'), tEl = $('#gp-to'), nx = document.querySelector('#gpop [data-gpsh="1"]');
+      if (fEl) fEl.value = toLocalInput(from);
+      if (tEl) tEl.value = toLocalInput(to);
+      if (nx) nx.disabled = false;
+      document.querySelectorAll('#gpop [data-gpp]').forEach((b) => b.classList.remove('primary'));
+      gpLoad();
+    }, 450);
   }
   async function gpTable() {
     const all = loggedItems();

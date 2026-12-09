@@ -349,6 +349,7 @@ details.acc h2{margin:0;font-size:17px}
 .gpbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gpsp{flex:1}
 .gpbar select{padding:8px 10px;border-radius:10px;border:1px solid #D5D9E8;max-width:100%;font:inherit}
 .gpcv{height:360px;position:relative}
+.gpcv canvas,.lgcv canvas{touch-action:none}
 .gpchips{display:flex;flex-wrap:wrap;gap:8px}
 .gpchip{display:inline-flex;align-items:center;gap:6px;border:1px solid #E1E4F0;border-radius:12px;padding:4px 8px 4px 4px;background:#F7F8FC}
 .gpchip input[type=color]{width:30px;height:26px;border:0;padding:0;background:none;cursor:pointer}
