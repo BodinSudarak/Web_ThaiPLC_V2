@@ -404,52 +404,64 @@ body:has(.mask.show) #eltool,body:has(.mask.show) #cardtool{display:none!importa
 .brand .lang-sw button{padding:4px 8px;font-size:12px;min-height:26px}
 
 @media (max-width:899px){
-  .layout{flex-direction:column;flex-wrap:nowrap;z-index:auto!important}
+  html,body{overflow-x:clip!important;max-width:100%!important;width:100%;overscroll-behavior-x:none;touch-action:pan-y}
+  body::before,body::after{max-width:70vw;max-height:70vw;left:0;right:auto}
+  .layout{flex-direction:column;flex-wrap:nowrap;z-index:auto!important;width:100%;max-width:100%;overflow-x:clip}
   .sidebar{position:sticky;top:0;z-index:110;flex:0 0 auto;width:100%;max-width:100%;border-right:0!important;box-shadow:0 3px 14px rgba(30,40,80,.12)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#fff!important}
-  .brand{height:58px;padding:0 14px;gap:10px}
-  .brand .brand-name{font-size:17.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .brand{height:58px;padding:0 12px;gap:8px;max-width:100%;overflow:hidden}
+  .brand .brand-name{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
   .brand .lang-sw{flex-shrink:0;padding:2px}
   .brand .lang-sw button{padding:4px 8px;font-size:12px;min-height:26px}
-  .menu-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;height:38px!important;padding:0 13px;border-radius:10px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.42);color:#fff;flex-shrink:0;font:inherit;margin-left:0!important}
+  .menu-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;height:38px!important;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.42);color:#fff;flex-shrink:0;font:inherit;margin-left:0!important}
   .menu-btn:active{background:rgba(255,255,255,.35)}
   .sidebar .nav{display:none}
-  .sidebar.open .nav{display:flex;position:fixed;left:0;right:0;top:58px;max-height:calc(100dvh - 58px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;z-index:111;padding:12px 14px 96px;box-shadow:0 20px 50px rgba(20,25,60,.28);border-radius:0 0 20px 20px;border-top:1px solid rgba(120,130,170,.15)}
+  .sidebar.open .nav{display:flex;position:fixed;left:0;right:0;top:58px;max-height:calc(100dvh - 58px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:#fff;z-index:111;padding:12px 14px 96px;box-shadow:0 20px 50px rgba(20,25,60,.28);border-radius:0 0 20px 20px;border-top:1px solid rgba(120,130,170,.15)}
   .sidebar.open .nav a{padding:12px 14px;font-size:15px}
   .mob-backdrop.show{display:block;position:fixed;inset:0;top:58px;background:rgba(15,23,42,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);z-index:100}
   body.mob-nav-open{overflow:hidden}
-  .content{flex:1 1 auto;width:100%}
-  main{padding:14px 12px 92px!important;gap:14px!important}
+  .content{flex:1 1 auto;width:100%;max-width:100%;min-width:0;overflow-x:clip}
+  main{padding:14px 12px 92px!important;gap:14px!important;width:100%;max-width:100%;min-width:0;overflow-x:clip}
+  main > *,#groups,#ov,#pg,.group,.card,.vcard,.dpanel{max-width:100%;min-width:0}
+  .card{padding:16px 14px;overflow-x:clip}
+  .sites{grid-template-columns:minmax(0,1fr)}
+  .ovgrid,.tseen{grid-template-columns:minmax(0,1fr)}
+  .console{max-width:100%;overflow-x:auto;font-size:12px;padding:12px}
 
   /* Hero สมดุลแบบ 2 คอลัมน์ แสดงครบทุกปุ่ม */
-  .hero{padding:16px!important;border-radius:18px;gap:12px!important;flex-direction:column;align-items:stretch!important}
-  .hero-t{font-size:21px;line-height:1.25}
+  .hero{padding:16px!important;border-radius:18px;gap:12px!important;flex-direction:column;align-items:stretch!important;max-width:100%}
+  .hero-t{font-size:21px;line-height:1.25;word-break:break-word}
   .hero-s{font-size:12.5px;margin-top:2px}
   .hero-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;width:100%}
-  .hero-actions .hero-btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:38px;padding:6px 10px;font-size:13px;text-align:center;overflow:hidden;text-overflow:ellipsis}
-  .hero-actions .status{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:38px;padding:6px 10px;font-size:13px}
+  .hero-actions .hero-btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:38px;padding:6px 10px;font-size:13px;text-align:center;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .hero-actions .status{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:38px;padding:6px 10px;font-size:13px;min-width:0}
   .hero-actions #editbar{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;width:100%}
   .hero-actions #editbar:empty{display:none}
-  .hero-user{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.38);border-radius:12px;padding:6px 8px 6px 12px}
+  .hero-user{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.38);border-radius:12px;padding:6px 8px 6px 12px;min-width:0}
   .hero-user .uchip{background:none;border:0;padding:0;border-radius:0;flex:1;min-width:0}
   .hero-user .uchip span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hero-user .avatar{width:34px;height:34px;font-size:14px;flex-shrink:0}
 
-  /* แท็บโรง: เรียงสมดุลแถวเดียวเต็มกว้าง (2 โรงแบ่ง 50/50 · หลายโรงเลื่อนซ้ายขวาได้) */
-  .stabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:8px;padding-bottom:4px;margin-bottom:-4px;scrollbar-width:none}
-  .stabs::-webkit-scrollbar{display:none}
-  .stab{flex:1 0 auto;justify-content:center;padding:9px 14px;font-size:14px;white-space:nowrap}
+  /* แท็บโรง: เรียงสมดุลพอดีจอไม่ล้นขอบ */
+  .stabs{flex-wrap:wrap;overflow-x:hidden;gap:8px;padding-bottom:0;margin-bottom:0;max-width:100%}
+  .stab{flex:1 1 calc(50% - 4px);min-width:0;justify-content:center;padding:9px 10px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stab small{overflow:hidden;text-overflow:ellipsis}
 
   /* การ์ด Dashboard: ไม่โดน zoom/offset ของหน้าจอคอมบีบจนล้นหรือตัดขาด */
-  .ghead{gap:8px;margin-bottom:10px}
-  .ghead h2{font-size:18px}
-  .fgrid{width:100%!important;grid-template-columns:1fr!important;grid-auto-rows:auto!important;row-gap:14px!important;column-gap:0!important;min-height:0!important}
-  .fgrid > *{grid-column:auto!important;grid-row:auto!important;margin:0!important;zoom:1!important;height:auto!important;min-height:0!important;overflow:visible!important}
-  .fgrid .vcard{padding:16px;gap:10px}
-  .fgrid .wel{transform:none!important;max-width:100%!important}
+  .ghead{gap:8px;margin-bottom:10px;max-width:100%}
+  .ghead h2{font-size:18px;min-width:0;word-break:break-word}
+  .fgrid{width:100%!important;max-width:100%!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:auto!important;row-gap:14px!important;column-gap:0!important;min-height:0!important}
+  .fgrid > *{grid-column:auto!important;grid-row:auto!important;margin:0!important;zoom:1!important;height:auto!important;min-height:0!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:clip!important;overflow-y:visible!important}
+  .fgrid .vcard{padding:16px;gap:10px;max-width:100%;overflow-x:clip}
+  .vc-top > *{min-width:0}
+  .vc-top > .chip,.vc-top > .wedit{flex-shrink:0}
+  .fgrid .wel{transform:none!important;max-width:100%!important;min-width:0!important}
   .fgrid .wel.szw{width:100%!important}
-  .fgrid .vc-mv{font-size:clamp(26px,8vw,36px)!important;word-break:break-word}
+  .fgrid .vc-mv{font-size:clamp(26px,8vw,36px)!important;word-break:break-word;max-width:100%}
   .fgrid .vc-mv.cur,.fgrid .vc-mv.swst{font-size:clamp(24px,7vw,32px)!important}
-  .fgrid .vc-main{padding:12px 14px}
+  .fgrid .vc-main{padding:12px 14px;max-width:100%;overflow-x:clip}
+  .fgrid .inp,.fgrid .swb{max-width:100%;min-width:0}
+  .fgrid .inp .pm{flex-shrink:0}
+  .fgrid canvas,.fgrid svg{max-width:100%!important}
 
   /* หน้าอื่นๆ และ Modal บนมือถือ */
   .pghead{flex-wrap:wrap;gap:8px}
