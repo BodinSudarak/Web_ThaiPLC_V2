@@ -405,8 +405,12 @@ body:has(.mask.show) #eltool,body:has(.mask.show) #cardtool{display:none!importa
 
 @media (max-width:899px){
   html,body{overflow-x:clip!important;max-width:100%!important;width:100%;overscroll-behavior-x:none}
+  body{background-attachment:scroll!important}
   body::before,body::after{display:none!important;animation:none!important}
-  body .card,body .dpanel{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(255,255,255,.94)!important}
+  body .card,body .dpanel,.stab,.mob-bnav,.mob-backdrop.show{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  body .card,body .dpanel{background:rgba(255,255,255,.94)!important}
+  .stab{background:rgba(255,255,255,.88)!important}
+  .wel{will-change:auto!important}
   .layout{flex-direction:column;flex-wrap:nowrap;z-index:auto!important;width:100%;max-width:100%;overflow-x:clip}
   .sidebar{position:sticky;top:0;z-index:110;flex:0 0 auto;width:100%;max-width:100%;border-right:0!important;box-shadow:0 3px 14px rgba(30,40,80,.12)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#fff!important}
   .brand{height:58px;padding:0 12px;gap:8px;max-width:100%;overflow:hidden}

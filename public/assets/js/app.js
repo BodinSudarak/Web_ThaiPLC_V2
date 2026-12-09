@@ -1832,7 +1832,7 @@
   document.addEventListener('keydown', (e) => { if (GP && e.key === 'Escape') gpClose(); if (GP && e.key === 'Enter' && (e.target.id === 'gp-from' || e.target.id === 'gp-to')) { const b = document.querySelector('[data-gpgo]'); if (b) b.click(); } });
   // โหมด Monitor: กดในการ์ด → เปิดกราฟแทนการสั่งงาน (ดักไว้ก่อนตัวจัดการปุ่มทุกตัว)
   const monHit = (e) => isMon() && e.target.closest && e.target.closest('.fgrid [data-card]') && !e.target.closest('#gpop');
-  document.addEventListener('pointerdown', (e) => { if (monHit(e)) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('pointerdown', (e) => { if (monHit(e)) { e.stopImmediatePropagation(); } }, true);
   document.addEventListener('click', (e) => {
     if (!monHit(e)) return;
     e.stopImmediatePropagation(); e.preventDefault();
