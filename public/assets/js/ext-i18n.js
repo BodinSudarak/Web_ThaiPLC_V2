@@ -754,21 +754,28 @@
           else processElementAttrs(n);
         }
       }
-      // อัปเดตวันที่ใน Hero (#now) ตามภาษาที่เลือก
-      const nowEl = document.getElementById('now');
-      if (nowEl) {
-        nowEl.textContent = new Date().toLocaleString(lang === 'en' ? 'en-US' : 'th-TH', { dateStyle: 'full', timeStyle: 'short' });
-      }
-      // อัปเดตตัวอักษรย่อบน Avatar (#avatar) ตามชื่อที่แปลแล้ว (เช่น ผู้ดูแลระบบ -> A)
-      const avEl = document.getElementById('avatar'), unEl = document.getElementById('uname');
-      if (avEl && unEl && unEl.textContent.trim()) {
-        avEl.textContent = unEl.textContent.trim().slice(0, 1).toUpperCase();
-      }
-      // อัปเดต document.title
-      if (lang === 'en' && /[\u0E00-\u0E7F]/.test(document.title)) {
-        document.title = translateText(document.title);
+      if (root === document.body) {
+        // อัปเดตวันที่ใน Hero (#now) ตามภาษาที่เลือก (แก้เฉพาะเมื่อข้อความเปลี่ยนจริง)
+        const nowEl = document.getElementById('now');
+        if (nowEl) {
+          const nextNow = new Date().toLocaleString(lang === 'en' ? 'en-US' : 'th-TH', { dateStyle: 'full', timeStyle: 'short' });
+          if (nowEl.textContent !== nextNow) nowEl.textContent = nextNow;
+        }
+        // อัปเดตตัวอักษรย่อบน Avatar (#avatar) ตามชื่อที่แปลแล้ว (เช่น ผู้ดูแลระบบ -> A)
+        const avEl = document.getElementById('avatar'), unEl = document.getElementById('uname');
+        if (avEl && unEl && unEl.textContent.trim()) {
+          const nextAv = unEl.textContent.trim().slice(0, 1).toUpperCase();
+          if (avEl.textContent !== nextAv) avEl.textContent = nextAv;
+        }
+        // อัปเดต document.title
+        if (lang === 'en' && /[\u0E00-\u0E7F]/.test(document.title)) {
+          const nextTitle = translateText(document.title);
+          if (document.title !== nextTitle) document.title = nextTitle;
+        }
       }
     } finally {
+      // ล้าง mutation record ที่เกิดจากการแปลของเราเองทิ้งก่อนปลดล็อก เพื่อไม่ให้เกิดลูปไม่สิ้นสุด
+      try { observer.takeRecords(); } catch {}
       applying = false;
     }
   }
@@ -846,9 +853,13 @@
   const observer = new MutationObserver((mutations) => {
     if (applying || lang !== 'en') return;
     for (const m of mutations) {
-      if (m.type === 'characterData') pendingNodes.add(m.target);
+      const t = m.target;
+      const el = t && t.nodeType === 1 ? t : (t && t.parentElement);
+      if (el && el.closest && el.closest('.console, #log, .lang-sw, #now, #avatar')) continue;
+      if (m.type === 'characterData') pendingNodes.add(t);
       else if (m.type === 'childList') m.addedNodes.forEach((n) => pendingNodes.add(n));
     }
+    if (!pendingNodes.size) return;
     if (!moTimer) {
       moTimer = requestAnimationFrame(() => {
         moTimer = null;
