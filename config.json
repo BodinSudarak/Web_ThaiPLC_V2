@@ -1,0 +1,6 @@
+{
+  "port": 8090,
+  "dbFile": "data/thaiplc-v2.db",
+  "admin": { "username": "admin", "password": "admin1234" },
+  "defaultBroker": { "name": "Mosquitto หลัก", "host": "thaiplc.thddns.net", "port": 6062, "username": "", "password": "" }
+}

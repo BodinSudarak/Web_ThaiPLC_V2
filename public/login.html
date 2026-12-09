@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="th" data-bg="clear" style="--g-a:#1E88E5;--g-b:#3949AB;--g-angle:120deg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1E88E5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+<title>เข้าสู่ระบบ · ThaiPLC IoT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login">
+    <div class="top"><div id="brand-logo" style="display:none;margin:0 auto 10px;width:64px;height:64px;border-radius:14px;background:#fff;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.15);align-items:center;justify-content:center"></div><h1 id="sn">ThaiPLC IoT</h1><div style="opacity:.9">Multi-site MQTT Monitoring · Control</div></div>
+    <form id="f">
+      <label class="label">ชื่อผู้ใช้<input class="input" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+      <label class="label">รหัสผ่าน<input class="input" name="password" type="password" autocomplete="current-password" required></label>
+      <div id="err" class="small" style="color:var(--bad)"></div>
+      <button class="btn primary" type="submit">เข้าสู่ระบบ</button>
+      <button class="btn" type="button" id="guest" style="display:none">👀 เข้าดูแบบไม่ใช้รหัส</button>
+    </form>
+  </div>
+</div>
+<script>
+  // ธีม + ชื่อระบบ + ปุ่มผู้เยี่ยมชม (ตามที่ตั้งในหน้า ตั้งค่า)
+  function theme(t) { if (!t) return; const r = document.documentElement.style; r.setProperty('--g-a', t.a); r.setProperty('--g-b', t.b); r.setProperty('--g-angle', (t.angle ?? 120) + 'deg'); document.documentElement.dataset.bg = ['light', 'dark', 'solid'].includes(t.bg) ? t.bg : 'clear'; r.setProperty('--bg-solid', t.bgColor || '#FFFFFF'); }
+  try { theme(JSON.parse(localStorage.getItem('v2-theme') || 'null')); } catch {}
+  fetch('/api/public').then((r) => r.json()).then((p) => {
+    theme(p.theme); if (p.siteName) { document.getElementById('sn').textContent = p.siteName; document.title = 'เข้าสู่ระบบ · ' + p.siteName; }
+    if (p.logoUrl) {
+      const bl = document.getElementById('brand-logo');
+      const img = document.createElement('img');
+      img.src = p.logoUrl; img.alt = 'Logo'; img.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain';
+      bl.innerHTML = ''; bl.appendChild(img); bl.style.display = 'flex';
+    }
+    if (p.allowGuest) document.getElementById('guest').style.display = '';
+  }).catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  document.getElementById('guest').onclick = async () => {
+    const r = await fetch('/api/login/guest', { method: 'POST' });
+    if (r.ok) location.href = '/'; else document.getElementById('err').textContent = (await r.json()).error || 'เข้าไม่ได้';
+  };
+  document.getElementById('f').onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    try {
+      const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fd) });
+      if (r.ok) location.href = '/';
+      else document.getElementById('err').textContent = (await r.json()).error || 'เข้าสู่ระบบไม่สำเร็จ';
+    } catch (x) { document.getElementById('err').textContent = 'ติดต่อเซิร์ฟเวอร์ไม่ได้'; }
+  };
+</script>
+<script src="/assets/js/ext-i18n.js"></script>
+</body>
+</html>

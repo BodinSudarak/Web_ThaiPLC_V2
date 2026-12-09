@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="th" data-bg="clear" style="--g-a:#1E88E5;--g-b:#3949AB;--g-angle:120deg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThaiPLC IoT – ตัวอย่างหน้าตาระบบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ThaiPLC IoT – สไตล์หลัก
+   สีธีมเปลี่ยนได้ที่หน้า ตั้งค่า (ตัวแปร --g-a, --g-b, --g-angle) */
+:root {
+  --g-a: #D6336C;
+  --g-b: #7B3FC4;
+  --g-angle: 120deg;
+  --grad: linear-gradient(var(--g-angle), var(--g-a), var(--g-b));
+  --accent: var(--g-a);
+  --accent-text: color-mix(in srgb, var(--g-a) 75%, #000);
+  --accent-soft: color-mix(in srgb, var(--g-a) 12%, #fff);
+  --bg: #F3EEF6;
+  --card: #FFFFFF;
+  --text: #2A2440;
+  --muted: #6E6787;
+  --line: #EEE8F3;
+  --border: #DCD3E6;
+  --ok-bg: #E6F6EC; --ok: #23683F;
+  --bad-bg: #FBEAF1; --bad: #A3204A;
+  --warn-bg: #FEF0C7; --warn: #8A4A06;
+  --shadow: 0 6px 24px rgba(80, 40, 120, .07);
+  --radius: 16px;
+  font-family: 'Prompt', 'Noto Sans Thai', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-size: 15px; }
+a { color: var(--accent-text); }
+h1, h2, h3 { margin: 0; font-weight: 600; }
+h1 { font-size: 26px; }
+h2 { font-size: 17px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.mono { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; }
+.hidden { display: none !important; }
+
+/* ---------- โครงหน้า ---------- */
+.layout { min-height: 100vh; display: flex; flex-wrap: wrap; }
+.sidebar { flex: 1 1 250px; max-width: 100%; background: #fff; display: flex; flex-direction: column; box-shadow: 2px 0 16px rgba(80, 40, 120, .06); }
+@media (min-width: 900px) { .sidebar { max-width: 260px; } }
+.brand { height: 72px; display: flex; align-items: center; gap: 10px; padding: 0 24px; background: var(--grad); color: #fff; }
+.brand .logo { width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, .22); display: flex; align-items: center; justify-content: center; }
+.brand span { font-size: 20px; font-weight: 600; }
+.nav { padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; }
+.nav .group { padding: 16px 12px 8px; font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+.nav a { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; color: #4A4460; text-decoration: none; }
+.nav a:hover { background: #F6F2FA; }
+.nav a.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 500; }
+.nav svg { width: 20px; height: 20px; flex: none; }
+.nav .badge { margin-left: auto; background: var(--accent); color: #fff; font-size: 12px; padding: 1px 8px; border-radius: 999px; }
+.content { flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; }
+.topbar { min-height: 72px; background: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px clamp(16px, 2.5vw, 32px); box-shadow: 0 2px 12px rgba(80, 40, 120, .05); }
+.topbar .right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--grad); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; border: 0; cursor: pointer; font: inherit; }
+main { padding: 24px clamp(16px, 2.5vw, 32px) 48px; display: flex; flex-direction: column; gap: 24px; }
+.page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.row > .grow { flex: 999 1 560px; min-width: 0; }
+.row > .side { flex: 1 1 340px; min-width: 0; }
+.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(var(--min, 220px), 100%), 1fr)); }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* ---------- การ์ด ---------- */
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 24px; }
+.card.pad-s { padding: 18px; }
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.stat .k { font-size: 13px; color: var(--muted); }
+.stat .v { font-size: 28px; font-weight: 600; }
+.gcard { border-radius: var(--radius); padding: 22px; color: #fff; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 24px rgba(80, 40, 120, .18); }
+.gc-1 { background: var(--grad); }
+.gc-2 { background: linear-gradient(135deg, #6A3FC4, #3E2A93); }
+.gc-3 { background: linear-gradient(135deg, #1E6FD0, #1F4FA3); }
+.gc-4 { background: linear-gradient(135deg, #D9600F, #B23A0B); }
+.gcard .t { font-size: 15px; font-weight: 500; }
+.gcard .big { font-size: 34px; font-weight: 600; line-height: 1.1; }
+.gcard .sub { font-size: 13px; opacity: .95; }
+.chip { display: inline-block; background: rgba(255, 255, 255, .22); padding: 2px 10px; border-radius: 999px; font-size: 12px; }
+
+/* ---------- ฟอร์ม ---------- */
+.label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.input, select.input, textarea.input { height: 44px; border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; color: var(--text); background: #fff; width: 100%; }
+textarea.input { height: auto; padding: 12px; resize: vertical; line-height: 1.6; }
+.input:focus { outline: 2px solid color-mix(in srgb, var(--g-a) 40%, transparent); border-color: var(--g-a); }
+.input.s { width: 96px; height: 40px; }
+.check { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--g-a); flex: none; }
+input[type=range] { accent-color: var(--g-a); }
+.btn { min-height: 44px; padding: 0 18px; border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text); display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.btn:hover { background: #F6F2FA; }
+.btn.primary { border: 0; background: var(--grad); color: #fff; font-weight: 500; }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.danger { color: var(--bad); }
+.btn.s { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.btn:disabled { opacity: .6; cursor: default; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+.tabs button { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; background: transparent; font: inherit; color: var(--muted); cursor: pointer; }
+.tabs button.on { border-bottom-color: var(--g-a); color: var(--text); font-weight: 600; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button.on { border: 0; background: var(--grad); color: #fff; }
+
+/* ---------- ตาราง ---------- */
+.table-wrap { overflow-x: auto; }
+table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.t th { background: #2A2440; color: #fff; text-align: left; padding: 12px; font-weight: 500; white-space: nowrap; }
+table.t th:first-child { border-radius: 8px 0 0 8px; }
+table.t th:last-child { border-radius: 0 8px 8px 0; }
+table.t td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.t tr.alarm td { background: #FFF6F9; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 12px; white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.off { background: #F1F0F4; color: #4A4460; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2E9E5B; }
+.dot.off { background: #9A93AE; }
+.status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); }
+.status.off { background: var(--bad-bg); color: var(--bad); }
+.status.off .dot { background: var(--bad); }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--muted); }
+
+/* ---------- อื่น ๆ ---------- */
+.banner { border-radius: var(--radius); padding: 18px 22px; color: #fff; background: var(--grad); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.banner .btn { border: 2px solid #fff; background: transparent; color: #fff; }
+.console { background: #1E1A2E; color: #E9E4F5; border-radius: var(--radius); padding: 18px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; line-height: 1.6; max-height: 560px; overflow: auto; white-space: pre-wrap; }
+.console .h { color: #F5A3C0; }
+.timeline .item { display: flex; gap: 14px; }
+.timeline .when { width: 92px; font-size: 12px; color: var(--muted); padding-top: 8px; flex: none; }
+.timeline .rail { display: flex; flex-direction: column; align-items: center; }
+.timeline .bub { width: 30px; height: 30px; border-radius: 50%; flex: none; }
+.timeline .ln { flex: 1; width: 2px; background: var(--line); min-height: 18px; }
+.timeline .body { padding-bottom: 16px; }
+.empty { padding: 28px; text-align: center; color: var(--muted); }
+.toast { position: fixed; right: 20px; bottom: 20px; z-index: 50; background: #2A2440; color: #fff; padding: 12px 18px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .2); font-size: 14px; max-width: 360px; }
+.toast.err { background: var(--bad); }
+.dev-icon { width: 48px; height: 48px; border-radius: 14px; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+.chips span { background: #F6F2FA; padding: 6px 10px; border-radius: 8px; }
+.chips span.bad { background: var(--bad-bg); color: var(--bad); }
+.dev-card { cursor: pointer; display: flex; flex-direction: column; gap: 14px; border: 2px solid transparent; text-align: left; font: inherit; color: inherit; }
+.dev-card.sel { border-color: var(--g-a); }
+.kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 13px; }
+.swatch { width: 64px; height: 64px; border-radius: 16px; border: 0; cursor: pointer; outline: 3px solid transparent; outline-offset: 3px; }
+.swatch.on { outline-color: #2A2440; }
+.tpl { border: 2px solid #E6E0EE; border-radius: 14px; background: #fff; padding: 12px; font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 10px; }
+.tpl.on { border-color: var(--g-a); }
+.tpl .thumb { height: 92px; border-radius: 8px; }
+.chart-box { position: relative; height: 320px; }
+.chart-box.l { height: 400px; }
+.chart-box.s { height: 240px; }
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--bg); }
+.login { width: min(420px, 100%); background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); }
+.login .top { background: var(--grad); color: #fff; padding: 28px; }
+.login form { padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 700px) { .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); } h1 { font-size: 22px; } }
+
+/* มือถือ: ย่อเมนูข้างเป็นปุ่ม */
+.menu-btn { display: none; margin-left: auto; width: 44px; height: 44px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .22); color: #fff; cursor: pointer; }
+@media (max-width: 899px) {
+  .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .sidebar .nav { display: none; }
+  .sidebar.open .nav { display: flex; }
+
+}
+
+/* ตัวอย่างข้อความ Telegram */
+.tg-bubble { align-self: flex-start; max-width: 92%; background: #fff; border-radius: 4px 16px 16px 16px; padding: 10px 14px; font-size: 14px; line-height: 1.6; white-space: pre-line; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.tg-btn { background: rgba(80, 110, 70, .55); color: #fff; border-radius: 10px; padding: 8px; text-align: center; font-size: 13px; font-weight: 500; }
+.nav .nav-logout { margin-top: 12px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; padding-top: 16px; color: var(--muted); }
+
+/* ==========================================================
+   Clear Glassmorphism – พื้นหลังสีไล่แบบเบลอ + การ์ดกระจกใส
+   สีพื้นหลังดึงจากสีธีม (--g-a, --g-b) เปลี่ยนตามหน้า ตั้งค่า
+   ========================================================== */
+body {
+  background:
+    radial-gradient(circle at 8% 12%, color-mix(in srgb, var(--g-a) 30%, transparent) 0, transparent 38%),
+    radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--g-b) 30%, transparent) 0, transparent 40%),
+    radial-gradient(circle at 75% 85%, rgba(56, 189, 248, .22) 0, transparent 42%),
+    radial-gradient(circle at 20% 90%, rgba(167, 139, 250, .20) 0, transparent 40%),
+    linear-gradient(160deg, #F4F1FB 0%, #EEF3FB 55%, #F7F0F7 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+/* ก้อนสีลอยเบา ๆ ด้านหลัง */
+body::before, body::after {
+  content: ''; position: fixed; z-index: -1; border-radius: 50%; filter: blur(70px); opacity: .55; pointer-events: none;
+}
+body::before { width: 420px; height: 420px; left: 30%; top: -120px; background: color-mix(in srgb, var(--g-a) 55%, #fff); animation: glass-float 18s ease-in-out infinite alternate; }
+body::after { width: 380px; height: 380px; right: 5%; bottom: -120px; background: color-mix(in srgb, var(--g-b) 50%, #9be7ff); animation: glass-float 22s ease-in-out infinite alternate-reverse; }
+@keyframes glass-float { from { transform: translate(0, 0) scale(1); } to { transform: translate(60px, 40px) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
+
+.layout { position: relative; z-index: 0; }
+
+/* การ์ด / แถบเมนู / แผงต่าง ๆ = กระจกใส */
+body .card, body .sidebar, body .dpanel, body .login, body .color-pop {
+  background: rgba(255, 255, 255, .52);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 8px 32px rgba(60, 40, 120, .10), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+body .sidebar { border-width: 0 1px 0 0; box-shadow: 4px 0 30px rgba(60, 40, 120, .08); }
+body .color-pop { background: rgba(255, 255, 255, .78); }
+body .login { overflow: hidden; }
+
+/* กล่องย่อยภายในการ์ด */
+body .vt, body .chips span, body .tpl, body .hero-gauge,
+body [style*="background:#F6F2FA"], body [style*="background: #F6F2FA"], body [style*="background:#F0F7F5"] {
+  background: rgba(255, 255, 255, .45) !important;
+  border-color: rgba(255, 255, 255, .7);
+}
+body .vt { border: 1px solid rgba(255, 255, 255, .75); }
+
+/* ช่องกรอก / ปุ่มรอง */
+body .input, body select.input, body textarea.input { background: rgba(255, 255, 255, .7); border-color: rgba(120, 100, 160, .22); }
+body .btn:not(.primary) { background: rgba(255, 255, 255, .6); border-color: rgba(120, 100, 160, .2); }
+body .btn:not(.primary):hover { background: rgba(255, 255, 255, .85); }
+body [data-tinted] .btn, body [data-tinted] select.input { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .35); }
+
+/* เมนู */
+body .nav a:hover { background: rgba(255, 255, 255, .55); }
+body .nav a.active { background: color-mix(in srgb, var(--g-a) 14%, rgba(255, 255, 255, .55)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7); }
+body .nav .nav-logout { border-top-color: rgba(120, 100, 160, .15); }
+
+/* ตาราง */
+body table.t th { background: rgba(42, 36, 64, .86); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+body table.t td { border-bottom-color: rgba(120, 100, 160, .12); }
+body table.t tr.alarm td { background: rgba(251, 234, 241, .6); }
+
+/* การ์ดไล่สี: เพิ่มเงาสะท้อนแบบกระจก */
+body .vcard, body .gcard, body .hero, body .banner { position: relative; overflow: hidden; border: 1px solid rgba(255, 255, 255, .28); }
+body .vcard::before, body .gcard::before, body .banner::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, 0) 45%);
+}
+body .vcard > *, body .gcard > *, body .banner > * { position: relative; }
+body .vc-main { background: rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
+/* ป้ายสถานะ */
+body .pill.ok { background: rgba(230, 246, 236, .85); }
+body .pill.bad { background: rgba(251, 234, 241, .9); }
+body .status { background: rgba(230, 246, 236, .75); }
+
+/* ปุ่มสลับภาษา TH / EN */
+.lang-sw { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .35); }
+.lang-sw button { border: 0; background: transparent; color: #fff; font: inherit; font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; cursor: pointer; min-height: 30px; }
+.lang-sw button.on { background: #fff; color: var(--accent-text); }
+
+/* ปุ่มที่เลือกอยู่ (ช่วงเวลา ฯลฯ) ให้เห็นชัดบนพื้นกระจก */
+body .seg button.on, body .btn.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 4px 12px color-mix(in srgb, var(--g-a) 30%, transparent); }
+body [data-tinted] .seg button.on { background: #fff; color: #2A2440; }
+
+/* ==========================================================
+   "การ์ดกระจก" – พื้นกระจกสีเงินใส + การ์ดเป็นแผ่นกระจกใส ขอบขาว ไม่มีเส้นสะท้อน
+   html[data-bg="dark"] (ชื่อเดิมเก็บไว้เพื่อให้ค่าที่บันทึกไว้ใช้ได้)
+   ========================================================== */
+html[data-bg="dark"] { background: #E6EBF2; }
+html[data-bg="dark"] body {
+  background:
+    radial-gradient(ellipse 120% 120% at 50% 50%, rgba(255, 255, 255, 0) 60%, rgba(120, 135, 160, .18) 100%),
+    linear-gradient(160deg, color-mix(in srgb, var(--g-a) 6%, #F2F5F9) 0%, #DEE5EE 48%, color-mix(in srgb, var(--g-b) 7%, #EDF1F6) 100%);
+  background-attachment: fixed;
+}
+html[data-bg="dark"] body::before, html[data-bg="dark"] body::after { display: none; }
+html[data-bg="dark"] body .card, html[data-bg="dark"] body .dpanel, html[data-bg="dark"] body .login {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .14) 100%);
+  -webkit-backdrop-filter: blur(4px) saturate(140%); backdrop-filter: blur(4px) saturate(140%);
+  border: 1.5px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 10px 28px rgba(60, 70, 100, .14), 0 0 0 1px rgba(110, 125, 150, .14), inset 0 1px 0 #fff, inset 0 0 14px rgba(255, 255, 255, .35);
+}
+html[data-bg="dark"] body .sidebar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .4) 0%, rgba(255, 255, 255, .18) 100%);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border: 0; border-right: 1.5px solid rgba(255, 255, 255, .95);
+  box-shadow: 1px 0 0 rgba(110, 125, 150, .15), 6px 0 24px rgba(60, 70, 100, .08);
+}
+html[data-bg="dark"] body .card > *, html[data-bg="dark"] body .login > *, html[data-bg="dark"] body .dpanel > * { position: relative; z-index: 1; }
+html[data-bg="dark"] body .vt, html[data-bg="dark"] body .chips span {
+  background: rgba(255, 255, 255, .3) !important; border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 0 0 1px rgba(110, 125, 150, .1);
+}
+html[data-bg="dark"] body .chips span.bad { background: var(--bad-bg) !important; color: var(--bad); }
+
+/* ==========================================================
+   "กระจกใส" (ค่าเริ่มต้น) – พื้นหลังทั้งหน้าเป็นแผ่นกระจกสีเงินใส (ไม่มีเส้นแสงสะท้อน)
+   การ์ดยังเป็นแบบเดิม   html[data-bg="clear"]
+   ========================================================== */
+html[data-bg="clear"] { background: #E6EBF2; }
+html[data-bg="clear"] body {
+  background:
+    /* ขอบกระจกเงาเข้มเล็กน้อย */
+    radial-gradient(ellipse 120% 120% at 50% 50%, rgba(255, 255, 255, 0) 60%, rgba(120, 135, 160, .18) 100%),
+    /* เนื้อกระจกสีเงินใส อมสีธีมนิด ๆ */
+    linear-gradient(160deg, color-mix(in srgb, var(--g-a) 6%, #F2F5F9) 0%, #DEE5EE 48%, color-mix(in srgb, var(--g-b) 7%, #EDF1F6) 100%);
+  background-attachment: fixed;
+}
+html[data-bg="clear"] body::before, html[data-bg="clear"] body::after { display: none; }
+
+/* ==========================================================
+   "สีพื้นเรียบ" – พื้นหลังสีเดียว (ค่าเริ่มต้นขาวล้วน) เลือกสีได้ที่หน้า ตั้งค่า
+   html[data-bg="solid"]
+   ========================================================== */
+html[data-bg="solid"] { background: var(--bg-solid, #fff); }
+html[data-bg="solid"] body { background: var(--bg-solid, #fff); }
+html[data-bg="solid"] body::before, html[data-bg="solid"] body::after { display: none; }
+html[data-bg="solid"] body .card, html[data-bg="solid"] body .dpanel, html[data-bg="solid"] body .login {
+  background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none;
+  border: 1px solid #E6E8EE; box-shadow: 0 2px 10px rgba(30, 40, 60, .06);
+}
+html[data-bg="solid"] body .sidebar { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; border-right: 1px solid #E6E8EE; box-shadow: none; }
+html[data-bg="solid"] body .vt, html[data-bg="solid"] body .chips span, html[data-bg="solid"] body .tpl, html[data-bg="solid"] body .hero-gauge,
+html[data-bg="solid"] body [style*="background:#F6F2FA"], html[data-bg="solid"] body [style*="background:#F0F7F5"] {
+  background: #F6F7F9 !important; border-color: #E6E8EE;
+}
+html[data-bg="solid"] body .tpl.on { border-color: var(--g-a); }
+html[data-bg="solid"] body .input, html[data-bg="solid"] body select.input, html[data-bg="solid"] body textarea.input { background: #fff; border-color: #D9DDE5; }
+html[data-bg="solid"] body .btn:not(.primary) { background: #fff; border-color: #D9DDE5; }
+html[data-bg="solid"] body .btn:not(.primary):hover { background: #F4F5F8; }
+html[data-bg="solid"] body .nav a:hover { background: #F4F5F8; }
+html[data-bg="solid"] body .nav a.active { background: var(--accent-soft); box-shadow: none; }
+
+/* หัวข้อพับเก็บได้ (หน้า ตั้งค่า) */
+details.acc { padding: 0; }
+details.acc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; min-height: 64px; border-radius: inherit; }
+details.acc > summary::-webkit-details-marker { display: none; }
+details.acc > summary:hover { background: rgba(255, 255, 255, .35); }
+details.acc > summary:focus-visible { outline: 2px solid var(--g-a); outline-offset: -2px; }
+details.acc .acc-sub { margin-top: 2px; }
+details.acc .acc-arrow { width: 32px; height: 32px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(120, 110, 160, .1); transition: transform .2s; }
+details.acc .acc-arrow::before { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-2px) rotate(45deg); }
+details.acc[open] .acc-arrow { transform: rotate(180deg); }
+details.acc[open] > summary { border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
+details.acc .acc-body { padding: 18px 24px 22px; gap: 14px; }
+
+/* ปุ่ม "รับทราบ" บนแถบแจ้งเตือนสีไล่ – พื้นขาว ตัวอักษรสีธีม เห็นชัดทุกแบบพื้นหลัง */
+html body .banner .btn, html body .banner .btn:not(.primary) {
+  background: #fff !important; color: var(--accent-text) !important; border: 0 !important;
+  font-weight: 600; padding: 0 20px; box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+}
+html body .banner .btn:hover { background: rgba(255, 255, 255, .88) !important; }
+
+/* ตารางกฎแจ้งเตือน: โหมดดู = อ่านอย่างเดียว / โหมดแก้ไข = ไฮไลต์แถว */
+#rules .input:disabled { background: transparent !important; border-color: transparent !important; color: var(--text); opacity: 1; -webkit-appearance: none; appearance: none; cursor: default; padding-left: 4px; }
+#rules input[type=checkbox]:disabled { opacity: .85; cursor: default; }
+html body #rules tr.editing td { background: color-mix(in srgb, var(--g-a) 9%, #fff) !important; }
+#rules tr.editing td:first-child { box-shadow: inset 4px 0 0 var(--g-a); }
+
+/* ปุ่มที่ถูกเลือก (ช่วงเวลา ฯลฯ) ต้องเป็นสีธีม ตัวขาว ในทุกแบบพื้นหลัง */
+html body .btn.on, html body .btn.on:not(.primary), html body .seg button.on {
+  background: var(--grad) !important; color: #fff !important; border-color: transparent !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--g-a) 30%, transparent);
+}
+html body [data-tinted] .seg button.on, html body [data-tinted] .btn.on { background: #fff !important; color: #2A2440 !important; }
+/* ปุ่ม/ช่องเลือกในแผงที่ตั้งสีพื้นเอง (กราฟ/โดนัทหน้า Dashboard) – โปร่งแสง ตัวขาว ทุกแบบพื้นหลัง */
+html body [data-tinted] .btn:not(.on):not(.primary), html body [data-tinted] select.input, html body [data-tinted] .input {
+  background: rgba(255, 255, 255, .16) !important; border-color: rgba(255, 255, 255, .35) !important; color: #fff !important;
+}
+html body [data-tinted] .btn:not(.on):not(.primary):hover { background: rgba(255, 255, 255, .26) !important; }
+
+/* โหมดผู้ชม: ซ่อนปุ่มที่แก้ไข/ส่งข้อความ */
+body.guest #b-tg, body.guest .vc-edit, body.guest [data-ack], body.guest .banner-ack, body.guest a[href="/alarms.html"] { display: none !important; }
+.guest-badge { margin: 0 4px 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 500; background: color-mix(in srgb, var(--g-a) 10%, #fff); color: var(--accent-text); text-align: center; }
+
+/* มือถือ */
+.status { white-space: nowrap; }
+@media (max-width: 600px) {
+  main { padding: 16px 12px 40px; gap: 16px; }
+  .card { padding: 18px 16px; }
+  details.acc > summary { padding: 14px 16px; }
+  details.acc .acc-body { padding: 14px 16px 18px; }
+  #series { gap: 6px !important; }
+  #series label { padding: 6px 10px !important; font-size: 13px; gap: 6px !important; }
+  #series input[type=checkbox] { width: 18px; height: 18px; }
+  .chart-box.l { height: 300px; }
+  .page-head h1, main > div > h1 { font-size: 22px; }
+}
+
+/* สไตล์เฉพาะ Template ของหน้า Dashboard */
+
+/* Bento */
+.bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); grid-auto-rows: 180px; gap: 16px; }
+.bento .tile { background: #fff; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+.bento .tile.hero { grid-column: span 2; grid-row: span 2; background: #1C1C1A; color: #F5F5F0; }
+.bento .tile.hero .num { font-size: clamp(64px, 8vw, 120px); font-weight: 700; line-height: 1; }
+.bento .tile .num { font-size: 46px; font-weight: 700; }
+.bento .tile .k { font-size: 15px; color: #57574F; }
+.bento .tile.hero .k { color: #D6D6CC; }
+.bento .tile.tint { background: var(--accent-soft); }
+.dash-bento { background: #EFEFEA; margin: -24px clamp(-32px, -2.5vw, -16px) -48px; padding: 24px clamp(16px, 2.5vw, 32px) 48px; min-height: 100%; }
+
+/* Gauges */
+.gauge-card { background: #fff; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.gauge-card.alarm { outline: 2px solid #D97706; }
+.gauge-card svg { width: 180px; height: 180px; }
+
+/* SCADA */
+.dash-scada { background: #C9CCD1; margin: -24px clamp(-32px, -2.5vw, -16px) -48px; padding: 18px clamp(16px, 2.5vw, 32px) 48px; font-family: 'Sarabun', 'Prompt', sans-serif; color: #1A1D21; }
+.scada-bar { background: #2B3036; color: #F1F3F5; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-weight: 700; letter-spacing: 1px; }
+.scada-panel { background: #E4E6E9; border: 2px solid #8C939C; padding: 14px; }
+.scada-panel .hd { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; border-bottom: 1px solid #8C939C; padding-bottom: 8px; margin-bottom: 10px; }
+.scada-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 14px; align-items: center; }
+.lcd { background: #101418; color: #6CF0A0; font-family: 'JetBrains Mono', Consolas, monospace; padding: 4px 8px; text-align: right; }
+.lcd.alarm { color: #FFC94D; }
+.scada-head { background: #2B3036; color: #F1F3F5; padding: 8px 12px; font-weight: 700; font-size: 14px; }
+
+/* Minimal */
+.dash-min { background: #fff; margin: -24px clamp(-32px, -2.5vw, -16px) -48px; padding: 48px clamp(16px, 5vw, 80px); min-height: 100%; font-family: 'Bai Jamjuree', 'Prompt', sans-serif; color: #111; }
+.min-big { font-size: clamp(56px, 7vw, 104px); font-weight: 300; line-height: 1.05; }
+.min-row { padding: 22px 0; border-bottom: 1px solid #DDD; }
+.min-row .v { font-size: 34px; }
+
+/* Dark Control Room */
+.dash-dark { background: #0B1220; color: #E6EDF7; margin: -24px clamp(-32px, -2.5vw, -16px) -48px; padding: 28px clamp(16px, 2.5vw, 32px) 48px; min-height: 100%; }
+.dk-card { background: #121B2E; border: 1px solid #1E2A44; border-radius: 12px; padding: 18px; }
+.dk-card.alarm { background: #1F1A0E; border-color: #A16207; }
+.dk-k { font-size: 13px; color: #94A3B8; }
+.dk-v { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 34px; font-weight: 700; color: #22D3EE; margin-top: 6px; }
+.dk-card.alarm .dk-v { color: #FBBF24; }
+.dk-card.alarm .dk-k { color: #FCD34D; }
+
+/* Premium: แถบหัว + แผงอุปกรณ์แสดงทุกค่า */
+.hero { position: relative; overflow: hidden; border-radius: 20px; padding: 26px 28px; color: #fff; background: var(--grad); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; box-shadow: 0 14px 34px color-mix(in srgb, var(--g-a) 28%, transparent); }
+.hero::after { content: ''; position: absolute; right: -60px; top: -80px; width: 280px; height: 280px; border-radius: 50%; background: rgba(255, 255, 255, .08); pointer-events: none; }
+.hero-t { font-size: 28px; font-weight: 600; }
+.hero-s { font-size: 14px; opacity: .9; margin-top: 2px; }
+.hero-stats { display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 12px; position: relative; z-index: 1; }
+@media (max-width: 760px) { .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } }
+.hs { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .22); border-radius: 14px; padding: 10px 14px; backdrop-filter: blur(6px); }
+.hs-v { font-size: 22px; font-weight: 600; line-height: 1.2; }
+.hs-k { font-size: 12px; opacity: .9; }
+.dgrid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); align-items: start; }
+.dpanel { background: #fff; border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; border: 1px solid #F0EAF5; }
+.dp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 16px 20px; border-bottom: 1px solid #F0EAF5; }
+.dp-head > div:nth-child(2) { min-width: 120px; }
+.dp-head { flex-wrap: nowrap; }
+@media (max-width: 480px) { .dp-head { flex-wrap: wrap; } }
+.dp-name { font-size: 18px; font-weight: 600; }
+.dp-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dp-meta { margin-left: auto; display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 6px 12px; font-size: 13px; }
+.dp-batt { display: inline-flex; align-items: center; gap: 6px; color: #4A4460; }
+.dp-st { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); font-weight: 500; }
+.dp-st.bad { background: var(--bad-bg); color: var(--bad); } .dp-st.bad .dot { background: var(--bad); }
+.dp-st.off { background: #F1F0F4; color: #4A4460; } .dp-st.off .dot { background: #9A93AE; }
+.dp-ago { color: var(--muted); font-size: 12px; width: 100%; text-align: right; }
+.dp-content { display: flex; flex-wrap: wrap; gap: 18px; padding: 18px; align-items: stretch; }
+.dp-body { flex: 1 1 300px; min-width: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.hero-gauge { flex: 0 0 230px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(180deg, #FBF9FD, #F4EFF8); border-radius: 16px; padding: 14px; }
+.hero-gauge svg { width: 190px; height: 190px; }
+.hero-lv { color: #fff; font-weight: 600; padding: 4px 16px; border-radius: 999px; margin-top: -26px; }
+.vt { position: relative; background: #fff; border: 1px solid #EEE8F3; border-radius: 14px; padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 6px; min-height: 112px; transition: transform .15s, box-shadow .15s; }
+.vt:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(80, 40, 120, .08); }
+.vt.alarm { border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: #FFF7FA; }
+.vt-k { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); line-height: 1.25; }
+.vt-ic { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.vt-v { font-size: 30px; font-weight: 600; line-height: 1.05; letter-spacing: -.3px; }
+.vt.alarm .vt-v { color: var(--bad); }
+.vt-u { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+.vt-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
+.vt-badge { color: #fff; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; align-self: center; }
+.vt-spark { width: 100%; height: 26px; margin-top: auto; display: block; }
+.vt-spark.empty { height: 26px; }
+.vt.state { justify-content: space-between; }
+.vt-statebox { display: flex; align-items: center; gap: 10px; font-size: 18px; line-height: 1.3; font-weight: 600; color: var(--ok); background: var(--ok-bg); border-radius: 10px; padding: 8px 12px; }
+.vt-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 20%, transparent); }
+.vt.state.on .vt-statebox { color: #9A3F05; background: #FDE9D6; }
+
+/* Premium (แนวตั้ง): การ์ดไล่สี 1 ใบต่อ 1 อุปกรณ์ */
+.vgrid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); align-items: start; }
+.vcard { border-radius: 20px; color: #fff; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 12px 28px rgba(80, 40, 120, .2); }
+.vc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.vc-name { font-size: 18px; font-weight: 600; }
+.vc-sub { font-size: 12px; opacity: .85; min-height: 4px; }
+.vc-main { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .22); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.vc-mk { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: .95; }
+.vc-mv { font-size: 40px; font-weight: 600; line-height: 1.1; }
+.vc-mv span { font-size: 16px; font-weight: 400; margin-left: 6px; opacity: .9; }
+.vc-lv { align-self: flex-start; background: #fff; color: #2A2440; font-size: 12px; font-weight: 600; padding: 3px 12px; border-radius: 999px; }
+.vc-list { display: flex; flex-direction: column; }
+.vc-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid rgba(255, 255, 255, .18); font-size: 14px; }
+.vc-row:last-child { border-bottom: 0; }
+.vc-row b { font-weight: 600; font-size: 16px; white-space: nowrap; }
+.vc-row.alarm { background: rgba(255, 255, 255, .92); color: #A3204A; border-radius: 10px; padding: 9px 10px; }
+.vc-k { display: flex; align-items: center; gap: 8px; opacity: .95; }
+.vc-k svg { flex: none; }
+.vc-foot { display: flex; align-items: center; gap: 8px; font-size: 12px; opacity: .92; border-top: 1px solid rgba(255, 255, 255, .22); padding-top: 12px; }
+.vc-foot > span:first-child { margin-right: auto; }
+.vc-batt { width: 54px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.vc-batt span { display: block; height: 6px; background: #fff; }
+
+/* Premium: จัดให้สมดุล – การ์ดค่ามากสุดอยู่ซ้ายสูง 2 แถว, กราฟเติมช่องว่างด้านขวาล่าง */
+.vbal { display: grid; column-gap: 20px; row-gap: 0; grid-auto-rows: 10px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: stretch; }
+.vbal [data-key], .vbal #live-cards > [data-key] { margin-bottom: 20px; min-height: 0; overflow: auto; scrollbar-width: thin; }
+.vbal.measuring { grid-auto-rows: auto; align-items: start; }
+.vbal.measuring [data-key] { overflow: visible; align-self: start !important; height: auto !important; }
+.vbal .vcard:not(.tall) { align-self: stretch; }
+.vbal .vc-foot { margin-top: auto; }
+.vb-chart { display: flex; flex-direction: column; min-height: 300px; }
+.vbal .vb-chart { min-height: 0; }
+.vb-chartbox { position: relative; flex: 1; min-height: 140px; }
+.vb-donut { display: flex; flex-direction: column; gap: 4px; }
+.vb-donutbox { position: relative; height: 190px; margin: 12px 0; }
+.vb-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.vb-center b { font-size: 26px; }
+.dl-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.dl-row b { width: 42px; text-align: right; }
+@media (max-width: 1200px) {
+  .vbal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vbal { grid-auto-rows: auto; row-gap: 20px; }
+  .vbal [data-key] { grid-column: auto !important; grid-row: auto !important; margin-bottom: 0; overflow: visible; }
+  .vbal .vb-chart { min-height: 320px; }
+  .vbal .vb-chart, .vbal .vb-donut { grid-column: 1 / -1 !important; }
+}
+@media (max-width: 640px) { .vbal { grid-template-columns: minmax(0, 1fr); } }
+
+/* ปุ่มแก้สีการ์ด + หน้าต่างเลือกสี */
+.vc-edit { width: 30px; height: 30px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, .22); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+.vc-edit:hover { background: rgba(255, 255, 255, .38); }
+.color-pop { position: absolute; z-index: 60; width: 290px; background: #fff; border-radius: 16px; box-shadow: 0 16px 40px rgba(40, 20, 70, .22); padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
+.cp-prev { height: 54px; border-radius: 12px; }
+.cp-sw { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.cp-sw button { aspect-ratio: 1; border: 0; border-radius: 10px; cursor: pointer; }
+.cp-sw button:hover { outline: 2px solid #2A2440; outline-offset: 2px; }
+.color-pop input[type=color] { width: 100%; height: 40px; border: 1px solid var(--border); border-radius: 10px; padding: 3px; background: #fff; }
+
+/* กล่องกราฟ/โดนัท/เหตุการณ์ ที่เปลี่ยนเป็นพื้นสี */
+.card .vc-edit.pe { background: #F1ECF7; color: #6E6787; }
+.card .vc-edit.pe:hover { background: #E6DEF0; }
+[data-tinted] { color: #fff; }
+[data-tinted] .vc-edit.pe { background: rgba(255, 255, 255, .22); color: #fff; }
+[data-tinted] .muted, [data-tinted] .timeline .when { color: rgba(255, 255, 255, .82) !important; }
+[data-tinted] .timeline .ln { background: rgba(255, 255, 255, .25); }
+[data-tinted] .btn, [data-tinted] select.input { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .35); color: #fff; }
+[data-tinted] select.input option { color: #2A2440; }
+[data-tinted] .seg button.on { background: #fff; color: #2A2440; }
+[data-tinted] .empty { color: rgba(255, 255, 255, .85); }
+
+/* สถานะ MQTT + ปุ่มผู้ใช้ ในแถบหัว */
+.hero-right { position: relative; z-index: 1; }
+.hero-right .right { display: flex; align-items: center; gap: 12px; }
+.hero .status { background: rgba(255, 255, 255, .18); color: #fff; border: 1px solid rgba(255, 255, 255, .3); }
+.hero .status .dot { background: #7CF2A6; box-shadow: 0 0 0 3px rgba(124, 242, 166, .25); }
+.hero .status.off { background: rgba(163, 32, 74, .55); }
+.hero .status.off .dot { background: #FFB3C7; box-shadow: none; }
+.hero .avatar { background: rgba(255, 255, 255, .22); border: 2px solid rgba(255, 255, 255, .55); }
+
+/* จัดตำแหน่งการ์ด (ลากวาง) */
+.hero-btn { border: 1px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .16); color: #fff; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.hero-btn:hover, .hero-btn.on { background: #fff; color: var(--g-b, #3949AB); }
+.arrange-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: #FFF8E1; border: 1px dashed #E8A10C; color: #6B4A00; font-size: 14px; }
+.arrange-bar[hidden] { display: none; }
+.vbal.arranging > [data-key], .vbal.arranging #live-cards > [data-key] { cursor: grab; outline: 2px dashed rgba(60, 80, 160, .55); outline-offset: 3px; }
+.vbal.arranging [data-key] * { pointer-events: none; }
+.vbal.arranging .dragging { opacity: .45; }
+@media (hover: none) { .hero-btn { display: none; } }
+.vbal.arranging [data-key] { position: relative; }
+.vbal.arranging [data-key] > .rs-handle { pointer-events: auto; position: absolute; right: 4px; bottom: 4px; width: 26px; height: 26px; border-radius: 6px; cursor: nwse-resize; z-index: 5;
+  background: linear-gradient(135deg, transparent 50%, #3949AB 50%); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.vbal.arranging [data-key] > .rs-handle::after { content: attr(data-size); position: absolute; right: 0; bottom: 30px; font-size: 11px; font-weight: 600; color: #fff; background: #3949AB; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.vbal .resizing { outline-color: #3949AB !important; outline-style: solid !important; }
+
+/* ===== ส่วนเสริมของ V2 (ใช้ร่วมกับ app.css + dashboard.css เดิม) ===== */
+.nav a{cursor:pointer}.nav a .soon{margin-left:auto;font-size:10.5px;background:rgba(255,255,255,.6);color:#8A90A0;border-radius:6px;padding:1px 6px}
+.nav a.soonl{opacity:.75}
+.adm.hide{display:none!important}
+.asu{font-size:12.5px;display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:3px 4px 3px 12px;color:#fff}
+.asu select{border:0;border-radius:999px;padding:5px 8px;font:inherit;font-size:12.5px;color:#2A2440;max-width:230px}
+.demo{background:rgba(255,248,225,.85);border:1px dashed #E8A10C;color:#6B4A00;border-radius:14px;padding:10px 16px;font-size:13.5px}
+/* แท็บโรง */
+.stabs{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:-6px}
+.stab{border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:14px;padding:10px 18px;cursor:pointer;font:inherit;font-size:15px;color:#4A4460;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px rgba(40,50,90,.06)}
+.stab small{color:var(--muted);font-size:12px}
+.stab.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 8px 20px color-mix(in srgb,var(--g-a) 30%,transparent)}
+.stab.on small{color:rgba(255,255,255,.85)}
+.stab.addt{border-style:dashed;display:none}.editing .stab.addt{display:flex}
+.stab .te{display:none;border:0;background:rgba(255,255,255,.25);color:inherit;border-radius:6px;cursor:pointer;padding:0 6px}
+.editing .stab.on .te{display:inline-block}
+/* กลุ่ม */
+.group{margin-top:6px}
+.ghead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ghead h2{margin:0;font-size:20px;font-weight:600}
+.ghead .gdot{width:12px;height:12px;border-radius:4px}
+.ghead .cnt{font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.7);border-radius:999px;padding:2px 10px}
+.ghead .sp{flex:1}
+.gadd{display:none}.editing .gadd{display:inline-flex}
+#groups{display:flex;flex-direction:column;gap:18px}
+.fgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:10px;column-gap:20px;position:relative;border-radius:16px}
+.fgrid > *{margin-bottom:20px;min-height:0;overflow:auto;scrollbar-width:thin}
+.fgrid > .vcard{gap:10px}
+.editing .fgrid{background-image:linear-gradient(rgba(60,80,160,.07) 1px,transparent 1px);background-size:100% 10px;outline:1px dashed rgba(120,130,170,.4);outline-offset:6px}
+.editing .fgrid > [data-card]{cursor:grab;outline:2px dashed rgba(60,80,160,.55);outline-offset:3px}
+.editing .fgrid > [data-card] button,.editing .fgrid > [data-card] input{pointer-events:none}
+.editing .fgrid > [data-card] .wedit,.editing .fgrid > [data-card] .rs{pointer-events:auto}
+.fgrid > .dragging{opacity:.88;z-index:10;box-shadow:0 20px 44px rgba(20,30,70,.35)!important;pointer-events:none}
+.ghost{border:2px dashed var(--g-b);border-radius:20px;background:color-mix(in srgb,var(--g-a) 8%,transparent);margin-bottom:20px;pointer-events:none}
+/* สีการ์ด */
+[data-grad="g1"]{background:var(--grad)}[data-grad="g2"]{background:linear-gradient(135deg,#6A3FC4,#3E2A93)}[data-grad="g3"]{background:linear-gradient(135deg,#1E6FD0,#1F4FA3)}
+[data-grad="g4"]{background:linear-gradient(135deg,#D9600F,#B23A0B)}[data-grad="g5"]{background:linear-gradient(135deg,#11998E,#1B6E4A)}[data-grad="g6"]{background:linear-gradient(135deg,#00A3C4,#1565C0)}
+.wedit{display:none}.editing .wedit{display:inline-flex}
+.wtext{position:relative;padding:8px 12px;border-radius:16px}
+.wtext.card{padding:16px 20px}.wtext.vcard{color:#fff}
+.wtext .wedit{position:absolute;right:8px;top:8px;background:rgba(60,80,160,.15);color:#2A2440}
+.wtext.vcard .wedit{background:rgba(255,255,255,.25);color:#fff}
+/* ส่วนประกอบในการ์ด */
+.vc-mv.swst{display:flex;align-items:center;gap:10px;font-size:32px}
+.lamp{display:inline-block;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.45)}
+.swst.on .lamp{background:#5EF08A;box-shadow:0 0 12px #5EF08A}
+.swb{display:flex;gap:8px;margin-top:6px}
+.swb button,.pm{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:9px;font:inherit;font-weight:600;cursor:pointer}
+.swb button{flex:1;font-size:15px}
+.swb button.act{background:#fff;color:#2A2440}
+.swb button:disabled,.send:disabled{opacity:.55;cursor:not-allowed}
+.vc-mv.cur{font-size:30px}
+.inp{display:flex;gap:6px;margin-top:6px}
+.inp input{flex:1;min-width:0;border:0;background:#fff;border-radius:12px;padding:8px 10px;font:inherit;font-size:17px;font-weight:600;text-align:center;color:#2A2440}
+.pm{width:40px;font-size:18px;padding:0}
+.send{margin-top:6px;width:100%;border:0;background:#fff;color:#2A2440;border-radius:12px;padding:10px;font:inherit;font-weight:600;cursor:pointer}
+.range{font-size:11.5px;opacity:.85}
+.wait{font-size:12px;opacity:.9;min-height:16px}
+/* ย่อ/ขยาย */
+.rs{display:none;position:absolute;right:5px;bottom:5px;width:24px;height:24px;border-radius:6px;cursor:nwse-resize;z-index:3;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.95) 50%)}
+.wtext:not(.vcard) .rs{background:linear-gradient(135deg,transparent 50%,var(--g-b) 50%)}
+.editing .fgrid .rs{display:block}
+.rs::after{pointer-events:none;content:attr(data-size);position:absolute;right:0;bottom:28px;font-size:11px;font-weight:600;color:#2A2440;background:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap;opacity:0;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.rs:hover::after,.resizing .rs::after{opacity:1}
+/* ภาพรวม */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.kpi.card{padding:18px 22px}.kpi span{font-size:13px;color:var(--muted)}.kpi b{display:block;font-size:30px;font-weight:600;margin-top:2px}
+.sec2 h2{font-size:20px;margin:0 0 12px;font-weight:600;display:flex;align-items:baseline;gap:10px}
+.sec2 h2 small{font-size:12.5px;color:var(--muted);font-weight:400}
+#ov{display:flex;flex-direction:column;gap:26px}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.sitec.card{cursor:pointer;position:relative;overflow:hidden;padding:18px 22px}
+.sitec.card::after{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--sc,#2E9E5B);z-index:2}
+.sitec h3{margin:0;font-size:18px}.sitec small{color:var(--muted)}
+.sitec .st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sitec .st div{background:rgba(255,255,255,.65);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--muted)}
+.sitec .st b{display:block;font-size:20px;color:var(--text)}
+.sitec .gl{margin-top:10px;font-size:12.5px;color:var(--muted)}
+.ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;align-items:start}
+.ovgrid > .vcard{grid-column:auto!important;grid-row:auto!important}
+.ovgrid .rs,.ovgrid .wedit{display:none!important}
+.tcard.card{padding:10px}
+.lmp{display:inline-block;width:11px;height:11px;border-radius:50%;background:#9A93AE;margin-right:6px}.lmp.on{background:#2E9E5B;box-shadow:0 0 6px #2E9E5B}
+.btn.s.mini{min-height:30px;padding:0 12px}.btn.s.mini.act{background:var(--grad);color:#fff;border-color:transparent}
+.pghead{display:flex;align-items:center;gap:12px}.pghead h2{margin:0;font-size:22px}.pghead .sp{flex:1}
+#pg{display:flex;flex-direction:column;gap:16px}
+.role{font-size:12px;border-radius:999px;padding:2px 10px;background:var(--accent-soft);color:var(--accent-text)}
+.chk{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.chk label{border:1px solid var(--border);border-radius:10px;padding:6px 12px;font-size:13.5px;cursor:pointer;display:flex;gap:6px;align-items:center;color:var(--text)}
+.chk label input{width:18px!important;height:18px;margin:0!important;display:inline-block!important}
+.empty.box2{border:2px dashed rgba(120,130,170,.35);border-radius:16px}
+/* หน้าต่างแก้ไข */
+.mask{position:fixed;inset:0;background:rgba(30,26,46,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:660px;padding:24px 26px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 14px;font-size:20px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);margin-top:10px}
+label.f input:not([type=checkbox]):not([type=range]),label.f select,label.f textarea{height:44px;border:1px solid var(--border);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:var(--text);background:#fff;width:100%}
+label.f textarea{height:auto;min-height:70px;padding:10px 12px;font-family:'JetBrains Mono',Consolas,monospace;font-size:12.5px}
+label.f input:focus,label.f select:focus,label.f textarea:focus{outline:2px solid color-mix(in srgb,var(--g-a) 40%,transparent);border-color:var(--g-a)}
+.fseg{display:flex;gap:6px;flex-wrap:wrap}
+.fseg button{flex:1;min-height:40px;border:1px solid var(--border);background:#fff;border-radius:10px;padding:0 10px;cursor:pointer;font:inherit;font-size:13.5px;color:var(--text)}
+.fseg button.on{background:var(--grad);color:#fff;border-color:transparent}
+.fseg button.sw8{height:36px;flex:1}
+.box{border:1px solid var(--line);background:#FAF8FD;border-radius:14px;padding:12px 16px 16px;margin-top:14px}
+.box > b{font-size:14.5px}
+.test{margin-top:8px;font-size:13px;padding:8px 12px;border-radius:10px;background:var(--ok-bg);color:var(--ok)}
+.test.bad{background:var(--bad-bg);color:var(--bad)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+@media (max-width:1100px){.kpis{grid-template-columns:1fr 1fr}}
+@media (max-width:820px){.frow{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr;grid-auto-rows:auto;row-gap:16px}.fgrid > *{grid-column:auto!important;grid-row:auto!important;margin:0;min-height:120px}}
+
+.fgrid .vc-name,.ovgrid .vc-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc-top .chip{white-space:nowrap}
+.vc-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ตัวจับย่อ/ขยาย: app.css กำหนด .vcard > * เป็น relative จึงต้องบังคับให้ลอยมุมขวาล่าง */
+body .vcard > .rs, body .card > .rs, .wtext > .rs{position:absolute!important}
+body .vcard > .wedit{position:relative}
+.wtext > .wedit{position:absolute!important}
+.itxt{white-space:pre-wrap;line-height:1.4;opacity:.95}
+.editing .fgrid .chip{display:none}
+/* ฟอร์มรายการในการ์ด */
+.ilist-h{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:18px 0 8px}
+.ibox{border:1px solid var(--line);border-radius:14px;background:#FAF8FD;margin-top:8px;overflow:hidden}
+.ibox.open{border-color:color-mix(in srgb,var(--g-a) 45%,var(--line));box-shadow:0 4px 14px rgba(40,50,90,.08)}
+.ihead{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.ihead:hover{background:#F3EFF9}
+.itag{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;color:#fff;white-space:nowrap}
+.t-val{background:#1E6FD0}.t-sw{background:#2E9E5B}.t-inp{background:#D9600F}.t-txt{background:#6E6787}
+.isum{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iact{display:flex;gap:4px}
+.iact button{width:30px;height:30px;border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;font:inherit}
+.iact button:disabled{opacity:.35;cursor:default}
+.iact button[data-rm]{color:var(--bad)}
+.ibody{padding:4px 14px 14px;border-top:1px solid var(--line)}
+.iadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:12px;border:2px dashed color-mix(in srgb,var(--g-a) 35%,var(--line));border-radius:14px}
+.iadd span{font-size:13.5px;color:var(--muted);margin-right:4px}
+.iadd.flash{animation:iflash 1.2s}
+@keyframes iflash{0%,60%{background:color-mix(in srgb,var(--g-a) 14%,#fff)}100%{background:transparent}}
+label.chkline{flex-direction:row;align-items:center;gap:8px;color:var(--text);margin-top:16px}
+label.chkline input{width:20px;height:20px}
+label.f input[type=color]{height:44px}
+
+.console .in{color:#9FD8FF}.console .out{color:#FFC06B}
+.console div{white-space:nowrap}
+</style>
+</head>
+<body data-page="dash">
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><path d="M12 13v8"/></svg></div><span>ThaiPLC IoT</span></div>
+    <nav class="nav">
+      <a href="#" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>ภาพรวม</a>
+      <a href="#" data-view="site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard รายโรง</a>
+      <a href="#" class="soonl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Data Log / กราฟ<span class="soon">เร็ว ๆ นี้</span></a>
+      <a href="#" class="soonl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>แจ้งเตือน<span class="soon">เร็ว ๆ นี้</span></a>
+      <div class="group adm">ระบบ</div>
+      <a href="#" class="adm" data-view="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 11l2 2 4-4"/></svg>ผู้ใช้ &amp; สิทธิ์</a>
+      <a href="#" class="adm" data-view="mqtt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h4l3-8 4 16 3-8h2"/></svg>MQTT Broker</a>
+      <a href="#" class="adm soonl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>Telegram<span class="soon">เร็ว ๆ นี้</span></a>
+      <a href="#" class="adm soonl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>ตั้งค่า<span class="soon">เร็ว ๆ นี้</span></a>
+      <a href="#" class="nav-logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>ออกจากระบบ</a>
+    </nav>
+  </aside>
+  <div class="content">
+    <main id="main">
+      <section class="hero">
+        <div><div class="hero-t" id="title">ThaiPLC IoT Monitor</div><div class="hero-s" id="now"></div></div>
+        <div class="inline" style="gap:10px;position:relative;z-index:1;flex-wrap:wrap">
+          <button class="hero-btn" id="b-edit">✎ แก้ไข Dashboard</button>
+          <span class="status"><span class="dot"></span><span>MQTT Connected</span></span>
+          <label class="asu">ดูในมุมของ <select id="as-user"></select></label>
+          <button class="avatar" id="avatar">A</button>
+        </div>
+      </section>
+      <div class="stabs" id="tabs"></div>
+      <div class="demo">หน้านี้เป็น<b>ตัวอย่างหน้าตา</b> ค่าทั้งหมดเป็นข้อมูลจำลอง ยังไม่ได้ต่อ MQTT จริง · เปลี่ยน <b>"ดูในมุมของ"</b> เพื่อดูว่าผู้ใช้แต่ละคนเห็นอะไร ·
+        ใน Dashboard รายโรง กด <b>✎ แก้ไข Dashboard</b> แล้ว <b>ลากการ์ดวางตรงไหนก็ได้</b> · <b>ลากมุมขวาล่าง ◢</b> เพื่อย่อ/ขยาย</div>
+      <div id="groups"></div>
+      <div id="ov"></div>
+      <div id="pg"></div>
+      <section class="card" id="logp">
+        <div class="card-head"><h2>ข้อความ MQTT ล่าสุด</h2><span class="small muted">▼ รับเข้า · ▲ ส่งออกจากปุ่ม/ช่องป้อนค่า</span></div>
+        <div class="console" id="log" style="max-height:240px"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<script>
+(() => {
+  // =============== ข้อมูลตัวอย่าง ===============
+  // การ์ด 1 ใบ = กล่องที่มี "รายการ" ข้างในกี่อย่างก็ได้: แสดงค่า / ปุ่ม ON-OFF / ป้อนค่า / ข้อความ
+  let seq = 0;
+  const nid = () => 'i' + (++seq) + Math.random().toString(36).slice(2, 5);
+  const L = (t, size = 14, color = '#FFFFFF', bold = false) => ({ t, size, color, bold });
+  const iv = (label, topic, format, key, unit, decimals) => ({ id: nid(), t: 'val', lab: L(label), topic, format, key, unit, decimals });
+  const isw = (label, cmdTopic, onPayload, offPayload, stateTopic, stateFormat, stateKey, stateOn, stateOff) => ({ id: nid(), t: 'sw', lab: L(label), cmdTopic, onPayload, offPayload, stateTopic, stateFormat, stateKey, stateOn, stateOff });
+  const iin = (label, cmdTopic, tpl, min, max, step, unit, decimals, stateTopic, stateFormat, stateKey) => ({ id: nid(), t: 'inp', lab: L(label), cmdTopic, tpl, min, max, step, unit, decimals, stateTopic, stateFormat, stateKey });
+  const itx = (content, size = 14, bold = false, color = '#FFFFFF', align = 'left') => ({ id: nid(), t: 'txt', content, size, bold, color, align });
+  const C = (id, group, name, grad, items, x, y, w, h, pin) => ({ id, group, type: 'card', name, grad, items, x, y, w, h, pin: !!pin });
+  const DEF = {
+    sites: [{ id: 's1', name: 'โรงงาน 1', note: 'บางนา', broker: 'b1' }, { id: 's2', name: 'โรงงาน 2', note: 'ชลบุรี', broker: 'b1' }],
+    brokers: [{ id: 'b1', name: 'Mosquitto หลัก', host: 'thaiplc.thddns.net', port: 6062, user: 'thaiplc', tls: false }],
+    users: [
+      { id: 'u1', name: 'ผู้ดูแลระบบ', username: 'admin', role: 'admin', sites: [] },
+      { id: 'u2', name: 'หัวหน้าโรงงาน 1', username: 'factory1', role: 'site_admin', sites: ['s1'] },
+      { id: 'u3', name: 'ช่างกะเช้า โรง 1', username: 'op1', role: 'operator', sites: ['s1'] },
+      { id: 'u4', name: 'ลูกค้า โรง 2', username: 'viewer2', role: 'viewer', sites: ['s2'] }
+    ],
+    groups: [
+      { id: 'g1', site: 's1', name: 'ไลน์ผลิต 1', color: '#1E88E5' },
+      { id: 'g2', site: 's1', name: 'ห้อง Server', color: '#11998E' },
+      { id: 'g3', site: 's1', name: 'ถังเก็บน้ำ', color: '#E8890C' },
+      { id: 'g4', site: 's2', name: 'ห้องเย็น', color: '#00ACC1' }
+    ],
+    widgets: [
+      { id: 't1', group: 'g1', type: 'text', text: { content: 'สายการผลิต A · กะเช้า', size: 22, bold: true, align: 'left', color: '#2A2440', bg: 'none' }, x: 1, y: 1, w: 12, h: 5 },
+      C('w1', 'g1', 'สภาพอากาศไลน์ 1', 'g3', [iv('อุณหภูมิ', 'factory/line1', 'json', 'temp', '°C', 1), iv('ความชื้น', 'factory/line1', 'json', 'hum', '%RH', 0)], 1, 6, 3, 36, true),
+      C('w3', 'g1', 'แรงดันลม (จาก PLC)', 'g2', [iv('แรงดัน', 'plc/line1/pressure', 'raw', '', 'bar', 2)], 4, 6, 3, 25),
+      C('c1', 'g1', 'สายพาน', 'g1', [iv('ความเร็วจริง', 'plc/line1/speed', 'raw', '', 'Hz', 1),
+        isw('เดิน / หยุด', 'plc/line1/conveyor/set', 'ON', 'OFF', 'plc/line1/conveyor/state', 'raw', '', 'ON', 'OFF'),
+        iin('ตั้งความเร็ว', 'plc/line1/speed/set', '{value}', 0, 50, 0.5, 'Hz', 1, 'plc/line1/speed', 'raw', ''),
+        itx('* ความเร็วสูงสุด 50 Hz', 12)], 7, 6, 4, 72, true),
+      C('w4', 'g1', 'ไฟส่องสว่างไลน์', 'g4', [isw('สถานะไฟ', 'plc/line1/light/set', '1', '0', 'plc/line1/light/set', 'raw', '', '1', '0')], 4, 31, 3, 30),
+      C('w5', 'g2', 'ตู้ Rack', 'g5', [iv('อุณหภูมิ', 'esp32/server', 'json', 'data.t', '°C', 1),
+        isw('พัดลมระบายอากาศ', 'esp32/server/fan', '{"fan":1}', '{"fan":0}', 'esp32/server', 'json', 'data.fan', '1', '0')], 1, 1, 4, 41),
+      C('w7', 'g3', 'ถัง A', 'g6', [iv('ระดับน้ำ', 'plc/tank/a/level', 'raw', '', '%', 0),
+        isw('ปั๊มน้ำ', 'plc/tank/a/pump', '1', '0', 'plc/tank/a/pump', 'raw', '', '1', '0'),
+        iin('ตั้งระดับน้ำสูงสุด', 'plc/tank/a/config', '{"hi":{value}}', 50, 100, 1, '%', 0, 'plc/tank/a/config', 'json', 'hi')], 1, 1, 4, 64, true),
+      { id: 't2', group: 'g4', type: 'text', text: { content: 'ห้องเย็นเก็บสินค้า\nควรอยู่ระหว่าง -20 ถึง -15 °C', size: 16, bold: false, align: 'left', color: '#2A2440', bg: 'white' }, x: 1, y: 1, w: 4, h: 9 },
+      C('w10', 'g4', 'ห้องเย็น', 'g6', [iv('อุณหภูมิ', 'site2/cold', 'json', 't', '°C', 1),
+        isw('คอมเพรสเซอร์', 'site2/cold/comp', 'ON', 'OFF', 'site2/cold/comp', 'raw', '', 'ON', 'OFF')], 5, 1, 4, 41, true),
+      C('w12', 'g4', 'ประตูห้องเย็น', 'g2', [iv('สถานะประตู', 'site2/cold/door', 'raw', '', '', 0)], 9, 1, 3, 25)
+    ]
+  };
+  const KEY = 'thaiplc-v2-demo7';
+  const STALE = 30000;   // ตัวอย่าง: ไม่มีข้อมูลเกิน 30 วินาที = ไม่อัปเดต (ระบบจริงตั้งได้)
+  let cfg, site;
+  try { cfg = JSON.parse(localStorage.getItem(KEY)) || null; site = localStorage.getItem(KEY + '-site'); } catch { cfg = null; }
+  if (!cfg) cfg = JSON.parse(JSON.stringify(DEF));
+  let view = 'overview', me = 'u1';
+  const ROLES = { admin: 'ผู้ดูแลระบบ', site_admin: 'ผู้ดูแลโรง', operator: 'ผู้ใช้ (สั่งงานได้)', viewer: 'ผู้ชม (ดูอย่างเดียว)' };
+  const ME = () => cfg.users.find((u) => u.id === me) || cfg.users[0];
+  const mySites = () => { const u = ME(); return u.role === 'admin' ? cfg.sites : cfg.sites.filter((x) => u.sites.includes(x.id)); };
+  const siteOfW = (w) => (cfg.groups.find((g) => g.id === w.group) || {}).site;
+  const canEdit = (sid) => { const u = ME(); return u.role === 'admin' || (u.role === 'site_admin' && u.sites.includes(sid)); };
+  const canCtl = (w) => { const u = ME(), sid = siteOfW(w); return u.role === 'admin' || (['site_admin', 'operator'].includes(u.role) && u.sites.includes(sid)); };
+  if (!cfg.sites.find((s) => s.id === site)) site = cfg.sites[0] && cfg.sites[0].id;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); localStorage.setItem(KEY + '-site', site || ''); } catch {} };
+
+
+  const GRAD = { g1: 'var(--grad)', g2: 'linear-gradient(135deg,#6A3FC4,#3E2A93)', g3: 'linear-gradient(135deg,#1E6FD0,#1F4FA3)',
+    g4: 'linear-gradient(135deg,#D9600F,#B23A0B)', g5: 'linear-gradient(135deg,#11998E,#1B6E4A)', g6: 'linear-gradient(135deg,#00A3C4,#1565C0)' };
+  const ITYPES = { val: 'แสดงค่า', sw: 'ปุ่ม ON / OFF', inp: 'ป้อนค่า', txt: 'ข้อความ' };
+  const live = {};
+  let editing = false;
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 8);
+  const W = (id) => cfg.widgets.find((w) => w.id === id);
+  const IT = (w, iid) => (w.items || []).find((x) => x.id === iid);
+
+  // =============== อ่านค่าจาก Payload ===============
+  function pick(payload, format, key) {
+    const txt = String(payload).trim();
+    if (format !== 'json') return txt;
+    let o; try { o = JSON.parse(txt); } catch { throw new Error('Payload ไม่ใช่ JSON'); }
+    if (!key) return o;
+    for (const part of key.split('.')) { if (o == null) break; o = Array.isArray(o) && /^\d+$/.test(part) ? o[+part] : o[part]; }
+    if (o === undefined) throw new Error(`ไม่พบคีย์ "${key}"`);
+    return o;
+  }
+  const fmt = (dec, v) => { const n = Number(v); return v !== '' && typeof v !== 'boolean' && isFinite(n) ? n.toLocaleString('th-TH', { minimumFractionDigits: +dec || 0, maximumFractionDigits: +dec || 0 }) : esc(typeof v === 'object' ? JSON.stringify(v) : v); };
+
+  // แต่ละรายการในการ์ดที่ต้องรับค่า (Subscribe)
+  function subsOf(w) {
+    if (w.type !== 'card') return [];
+    return w.items.flatMap((it) => it.t === 'val' ? [{ it, topic: it.topic, format: it.format, key: it.key }]
+      : (it.t === 'sw' || it.t === 'inp') && it.stateTopic ? [{ it, topic: it.stateTopic, format: it.stateFormat, key: it.stateKey }] : []);
+  }
+
+  // =============== จำลอง MQTT ===============
+  function logMsg(dir, topic, payload) {
+    const el = $('#log'), d = document.createElement('div');
+    d.className = dir; d.textContent = `${new Date().toLocaleTimeString('th-TH')}  ${dir === 'in' ? '▼' : '▲'} ${topic}  ${payload}`;
+    el.prepend(d); while (el.children.length > 60) el.lastChild.remove();
+  }
+  function deliver(topic, payload) {
+    logMsg('in', topic, payload);
+    for (const w of cfg.widgets) {
+      let hit = false;
+      for (const sb of subsOf(w)) {
+        if (sb.topic !== topic) continue;
+        try {
+          let v = pick(payload, sb.format, sb.key);
+          if (sb.it.t === 'sw') v = String(v) === String(sb.it.stateOn) ? 'on' : String(v) === String(sb.it.stateOff) ? 'off' : 'unk';
+          live[w.id + ':' + sb.it.id] = { v, t: Date.now() }; hit = true;
+        } catch { /* payload ไม่ตรงรูปแบบ */ }
+      }
+      if (hit) paint(w.id);
+    }
+    if (view === 'overview') { clearTimeout(deliver.t); deliver.t = setTimeout(renderOvLive, 300); }
+  }
+  const dev = { conveyor: 'ON', fan: 0, pump: 0, light: '1', comp: 'ON', speed: 35, hi: 90 };
+  let tA = 64;
+  function tick() {
+    deliver('factory/line1', JSON.stringify({ temp: +(28 + Math.random() * 2).toFixed(1), hum: Math.round(55 + Math.random() * 8) }));
+    deliver('plc/line1/pressure', (5.8 + Math.random() * 0.6).toFixed(2));
+    deliver('esp32/server', JSON.stringify({ data: { t: +(24 + Math.random() * 1.5).toFixed(1), fan: dev.fan }, rssi: -61 }));
+    tA = Math.max(5, Math.min(98, tA + (dev.pump ? 3 : -1))); deliver('plc/tank/a/level', String(tA));
+    deliver('site2/cold', JSON.stringify({ t: +(-18.5 + Math.random()).toFixed(1) }));
+    for (const [t, p] of Object.entries(lastState)) deliver(t, p);
+  }
+  const lastState = {};   // อุปกรณ์จำลองส่งสถานะซ้ำทุกรอบ เหมือนอุปกรณ์จริงที่ส่ง Heartbeat
+  const state = (topic, payload) => { lastState[topic] = payload; deliver(topic, payload); };
+  function publish(topic, payload) {
+    logMsg('out', topic, payload);
+    setTimeout(() => {   // อุปกรณ์จำลองตอบกลับ
+      if (topic === 'plc/line1/conveyor/set') state('plc/line1/conveyor/state', payload);
+      else if (topic === 'esp32/server/fan') { try { dev.fan = JSON.parse(payload).fan; } catch {} deliver('esp32/server', JSON.stringify({ data: { t: 24.6, fan: dev.fan }, rssi: -60 })); }
+      else if (topic === 'plc/tank/a/pump') { dev.pump = +payload; state(topic, payload); }
+      else if (topic === 'plc/line1/speed/set') state('plc/line1/speed', payload);
+      else if (['plc/tank/a/config', 'plc/line1/light/set', 'site2/cold/comp'].includes(topic)) state(topic, payload);
+    }, 700);
+  }
+
+
+  // =============== วาดการ์ด ===============
+  const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? `${s} วิ.ที่แล้ว` : `${Math.round(s / 60)} นาทีที่แล้ว`; };
+  const place = (w) => `style="grid-column:${w.x} / span ${w.w};grid-row:${w.y} / span ${w.h};order:${w.y * 100 + w.x}"`;
+  const rsH = (w) => `<div class="rs" data-rs="${w.id}" data-size="${w.w}/12 · สูง ${w.h * 10 - 20}px"></div>`;
+  const siteName = (w) => (cfg.sites.find((x) => x.id === siteOfW(w)) || {}).name || '';
+  const groupName = (w) => (cfg.groups.find((g) => g.id === w.group) || {}).name || '';
+  const PEN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  const editB = (w) => `<button class="vc-edit wedit" data-edit="${w.id}" title="แก้ไขการ์ด">${PEN}</button>`;
+  const ICO = {
+    val: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
+    sw: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><path d="M12 2v10"/></svg>',
+    inp: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>'
+  };
+  const lv = (w, it) => live[w.id + ':' + it.id];
+  function mk(it) {
+    const l = it.lab || {}; if (!String(l.t || '').trim()) return '';
+    return `<div class="vc-mk" style="font-size:${+l.size || 14}px;color:${esc(l.color || '#fff')};font-weight:${l.bold ? 600 : 400}">${ICO[it.t]}${esc(l.t)}</div>`;
+  }
+  function itemHTML(w, it) {
+    const l = lv(w, it), c = canCtl(w), k = `${w.id}-${it.id}`;
+    if (it.t === 'txt') return `<div class="itxt" style="font-size:${+it.size || 14}px;font-weight:${it.bold ? 600 : 400};color:${esc(it.color)};text-align:${it.align}">${esc(it.content)}</div>`;
+    if (it.t === 'val') return `<div class="vc-main">${mk(it)}<div class="vc-mv">${l ? fmt(it.decimals, l.v) : '–'}<span>${esc(it.unit)}</span></div></div>`;
+    if (it.t === 'sw') {
+      const st = l ? l.v : 'unk';
+      return `<div class="vc-main">${mk(it)}<div class="vc-mv swst ${st === 'on' ? 'on' : ''}"><i class="lamp"></i>${st === 'on' ? 'ON' : st === 'off' ? 'OFF' : '–'}</div>
+        <div class="swb"><button data-cmd="on" data-w="${w.id}" data-i="${it.id}" class="${st === 'on' ? 'act' : ''}" ${c ? '' : 'disabled'}>ON</button><button data-cmd="off" data-w="${w.id}" data-i="${it.id}" class="${st === 'off' ? 'act' : ''}" ${c ? '' : 'disabled'}>OFF</button></div>
+        <div class="wait" id="ws-${k}">${c ? '' : '🔒 ดูอย่างเดียว'}</div></div>`;
+    }
+    const dv = l && isFinite(+l.v) ? (+l.v).toFixed(+it.decimals || 0) : '';
+    return `<div class="vc-main">${mk(it)}<div class="vc-mv cur">${l ? fmt(it.decimals, l.v) : '–'}<span>${esc(it.unit)}</span></div>
+      <div class="inp"><button class="pm" data-step="-1" data-w="${w.id}" data-i="${it.id}">−</button><input type="number" id="in-${k}" value="${esc(dv)}" min="${esc(it.min)}" max="${esc(it.max)}" step="${esc(it.step)}"><button class="pm" data-step="1" data-w="${w.id}" data-i="${it.id}">+</button></div>
+      <button class="send" data-send="${w.id}" data-i="${it.id}" ${c ? '' : 'disabled title="ไม่มีสิทธิ์สั่งงาน"'}>${c ? 'ส่งค่า' : '🔒 ดูอย่างเดียว'}</button>
+      <div class="range">ช่วงที่ส่งได้ ${esc(it.min)} – ${esc(it.max)} ${esc(it.unit)}</div><div class="wait" id="wi-${k}"></div></div>`;
+  }
+  const lastT = (w) => Math.max(0, ...(w.items || []).map((it) => (lv(w, it) || {}).t || 0));
+  const isStale = (w) => w.type === 'card' && subsOf(w).length > 0 && Date.now() - lastT(w) > STALE;
+  function cardHTML(w) {
+    if (w.type === 'text') {
+      const t = w.text, cls = t.bg === 'white' ? 'card' : t.bg === 'grad' ? 'vcard' : '';
+      return `<article class="wtext ${cls}" id="c-${w.id}" data-card="${w.id}" ${place(w)} ${t.bg === 'grad' ? `data-grad="${w.grad || 'g1'}"` : ''}>
+        <div style="font-size:${+t.size || 16}px;font-weight:${t.bold ? 600 : 400};text-align:${t.align};${t.bg === 'grad' ? '' : 'color:' + esc(t.color)};line-height:1.35;white-space:pre-wrap">${esc(t.content)}</div>${editB(w)}${rsH(w)}</article>`;
+    }
+    const lt = lastT(w), hasSub = subsOf(w).length > 0;
+    const chip = !hasSub ? '' : !lt ? 'รอข้อมูล' : isStale(w) ? 'ไม่อัปเดต' : '● ออนไลน์';
+    return `<section class="vcard" id="c-${w.id}" data-card="${w.id}" data-grad="${w.grad || 'g1'}" ${place(w)}>
+      <div class="vc-top"><div style="min-width:0"><div class="vc-name">${esc(w.name)}</div>${view === 'overview' ? `<div class="vc-sub">🏭 ${esc(siteName(w))} · ${esc(groupName(w))}</div>` : ''}</div>
+        <div class="inline" style="gap:6px;flex-wrap:nowrap">${chip ? `<span class="chip">${chip}</span>` : ''}<button class="vc-edit wedit addi" data-addi="${w.id}" title="เพิ่มรายการในการ์ดนี้" style="font-size:18px;font-weight:600">+</button>${editB(w)}</div></div>
+      ${w.items.map((it) => itemHTML(w, it)).join('') || '<div class="wait">การ์ดว่าง · กด ✎ หรือ "+ เพิ่มรายการ"</div>'}
+      <div class="vc-foot"><span>${lt ? ago(lt) : hasSub ? 'ยังไม่มีข้อมูล' : ''}</span>${w.pin ? '<span>📌 ภาพรวม</span>' : ''}</div>${rsH(w)}
+    </section>`;
+  }
+  function paint(id) {
+    const w = W(id), el = document.getElementById('c-' + id); if (!w || !el || drag || rsz) return;
+    if (el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;   // กำลังพิมพ์ค่าอยู่ ไม่วาดทับ
+    el.outerHTML = cardHTML(w);
+  }
+
+  // =============== วางตำแหน่งอัตโนมัติ / กันทับกัน ===============
+  // ความสูงโดยประมาณจากรายการในการ์ด (หน่วยละ 10px)
+  const estH = (w) => w.type === 'text' ? 5 : 15 + (w.items || []).reduce((s, it) => s + (it.t === 'val' ? 11 : it.t === 'sw' ? 16 : it.t === 'inp' ? 22 : Math.ceil(((+it.size || 14) * 1.5 * String(it.content).split('\n').length) / 10) + 1), 0);
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  function firstFree(gid, w) {
+    const others = cfg.widgets.filter((o) => o.group === gid && o !== w && o.x);
+    for (let y = 1; y < 2000; y += 1) for (let x = 1; x <= 13 - w.w; x++) { const t = { x, y, w: w.w, h: w.h }; if (!others.some((o) => hit(t, o))) return { x, y }; }
+    return { x: 1, y: 1 };
+  }
+  function resolve(gid, moved) {   // การ์ดที่ถูกทับ เลื่อนลงไปด้านล่าง
+    const rest = cfg.widgets.filter((o) => o.group === gid && o !== moved).sort((a, b) => a.y - b.y || a.x - b.x);
+    const placed = [moved];
+    for (const o of rest) {
+      let bump = true;
+      while (bump) { bump = false; for (const p of placed) if (hit(o, p)) { o.y = p.y + p.h; bump = true; } }
+      placed.push(o);
+    }
+  }
+  function ensurePlaced() {
+    for (const w of cfg.widgets) {
+      if (!w.w) { w.w = w.type === 'text' ? 6 : 3; w.h = estH(w); }
+      if (!w.x || !w.y) Object.assign(w, firstFree(w.group, w));
+    }
+  }
+
+
+  // =============== หน้าจอ ===============
+  // =============== หน้าจอ ===============
+  function render() {
+    const u = ME();
+    if (!mySites().find((x) => x.id === site)) site = (mySites()[0] || {}).id;
+    if (u.role !== 'admin' && (view === 'users' || view === 'mqtt')) view = 'overview';
+    if (view !== 'site') editing = false;
+    document.querySelectorAll('.adm').forEach((el) => el.classList.toggle('hide', u.role !== 'admin'));
+    document.querySelectorAll('[data-view]').forEach((el) => el.classList.toggle('active', el.dataset.view === view));
+    $('#as-user').innerHTML = cfg.users.map((x) => `<option value="${x.id}" ${x.id === me ? 'selected' : ''}>${esc(x.name)} (${ROLES[x.role]})</option>`).join('');
+    const be = $('#b-edit'); be.style.display = view === 'site' && canEdit(site) ? '' : 'none';
+    be.classList.toggle('on', editing); be.textContent = editing ? '✓ เสร็จสิ้น' : '✎ แก้ไข Dashboard';
+    $('#tabs').style.display = view === 'site' ? '' : 'none';
+    $('#groups').style.display = view === 'site' ? '' : 'none';
+    $('#ov').style.display = view === 'overview' ? '' : 'none';
+    $('#pg').style.display = view === 'users' || view === 'mqtt' ? '' : 'none';
+    $('#logp').style.display = view === 'users' || u.role !== 'admin' ? 'none' : '';   // ข้อความ MQTT ดิบ: ผู้ดูแลระบบเท่านั้น
+    if (view === 'overview') { $('#title').textContent = u.role === 'admin' ? 'ภาพรวมทุกโรง' : 'ภาพรวม'; return renderOv(); }
+    if (view === 'users') { $('#title').textContent = 'ผู้ใช้ & สิทธิ์'; return renderUsers(); }
+    if (view === 'mqtt') { $('#title').textContent = 'MQTT Broker'; return renderMqtt(); }
+    renderSite();
+  }
+  function renderSite() {
+    ensurePlaced();
+    $('#main').classList.toggle('editing', editing);
+    const cur = cfg.sites.find((s) => s.id === site);
+    $('#title').textContent = cur ? cur.name + (cur.note ? ' · ' + cur.note : '') : 'ThaiPLC IoT Monitor';
+    $('#tabs').innerHTML = mySites().map((s) => `<button class="stab ${s.id === site ? 'on' : ''}" data-site="${s.id}">🏭 ${esc(s.name)} ${s.note ? `<small>${esc(s.note)}</small>` : ''}${ME().role === 'admin' ? `<span class="te" data-sedit="${s.id}">✎</span>` : ''}</button>`).join('')
+      + (ME().role === 'admin' ? '<button class="stab addt" id="b-site">+ เพิ่มโรง</button>' : '');
+    const gs = cfg.groups.filter((g) => g.site === site);
+    $('#groups').innerHTML = gs.map((g) => {
+      const ws = cfg.widgets.filter((w) => w.group === g.id);
+      const maxY = ws.reduce((m, w) => Math.max(m, w.y + w.h), 1);
+      return `<section class="group">
+        <div class="ghead"><span class="gdot" style="background:${esc(g.color)}"></span><h2>${esc(g.name)}</h2><span class="cnt">${ws.filter((w) => w.type === 'card').length} การ์ด</span><span class="sp"></span>
+          <button class="btn s gadd" data-add="${g.id}">+ เพิ่มการ์ด</button><button class="btn s gadd" data-addtext="${g.id}">+ ข้อความ</button><button class="btn s gadd" data-gedit="${g.id}">✎ แก้กลุ่ม</button></div>
+        <div class="fgrid" data-grid="${g.id}" style="min-height:${editing ? (maxY + 20) * 10 : 0}px">${ws.map(cardHTML).join('')}</div>
+      </section>`;
+    }).join('') + (editing ? `<div style="margin-top:22px"><button class="btn s" id="b-group">+ เพิ่มกลุ่ม (พื้นที่) ในโรงนี้</button></div>` : '')
+      + (!gs.length ? `<div class="empty box2">โรงนี้ยังไม่มีกลุ่ม · กด ✎ แก้ไข Dashboard แล้ว "+ เพิ่มกลุ่ม"</div>` : '');
+  }
+
+
+  // =============== หน้าภาพรวม ===============
+  const cardsIn = (sids) => cfg.widgets.filter((w) => w.type === 'card' && sids.includes(siteOfW(w)));
+  const swItems = (ws) => ws.flatMap((w) => w.items.filter((it) => it.t === 'sw').map((it) => ({ w, it })));
+  const pointCount = (ws) => ws.reduce((n, w) => n + w.items.filter((it) => it.t !== 'txt').length, 0);
+  function renderOv() {
+    const sids = mySites().map((x) => x.id), pins = cardsIn(sids).filter((w) => w.pin);
+    $('#ov').innerHTML = `<div class="kpis" id="ov-kpi"></div>
+      <section class="sec2"><h2>สรุปรายโรง <small>กดเพื่อเข้าไปดูโรงนั้น</small></h2><div class="sites" id="ov-sites"></div></section>
+      <section class="sec2"><h2>การ์ดสำคัญ (ปักหมุด) <small>ติ๊ก "📌 ปักหมุดในหน้าภาพรวม" ในฟอร์มแก้ไขการ์ด</small></h2>
+        <div class="ovgrid">${pins.map(cardHTML).join('') || '<div class="empty box2">ยังไม่มีการ์ดที่ปักหมุด</div>'}</div></section>
+      <section class="sec2"><h2>สถานะ ON / OFF ทั้งหมด</h2><div id="ov-sw"></div></section>
+      <section class="sec2"><h2>การ์ดที่ไม่อัปเดต <small>ไม่มีข้อมูลเข้ามาเกิน ${STALE / 1000} วินาที (ตัวอย่าง)</small></h2><div id="ov-st"></div></section>`;
+    renderOvLive();
+  }
+  function renderOvLive() {
+    const a = $('#ov-sw'), b = $('#ov-st'); if (!a || view !== 'overview') return;
+    const sites = mySites(), ws = cardsIn(sites.map((x) => x.id)), sws = swItems(ws);
+    const onN = sws.filter(({ w, it }) => (lv(w, it) || {}).v === 'on').length, st = ws.filter(isStale);
+    $('#ov-kpi').innerHTML = `<div class="kpi card"><span>โรงที่ดูแล</span><b>${sites.length}</b></div><div class="kpi card"><span>จุดข้อมูล / ปุ่ม</span><b>${pointCount(ws)}</b></div>
+      <div class="kpi card"><span>อุปกรณ์ที่ ON อยู่</span><b>${onN} <small style="font-size:15px;color:var(--muted)">/ ${sws.length}</small></b></div>
+      <div class="kpi card"><span>การ์ดที่ไม่อัปเดต</span><b style="color:${st.length ? 'var(--bad)' : 'var(--ok)'}">${st.length}</b></div>`;
+    $('#ov-sites').innerHTML = sites.map((x) => {
+      const cw = cardsIn([x.id]), so = swItems(cw), sx = cw.filter(isStale), gs = cfg.groups.filter((g) => g.site === x.id);
+      return `<div class="sitec card" data-goto="${x.id}" style="--sc:${sx.length ? '#D64545' : '#2E9E5B'}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start">
+        <div><h3>🏭 ${esc(x.name)}</h3><small>${esc(x.note || '')}</small></div>${sx.length ? `<span class="pill bad">ไม่อัปเดต ${sx.length}</span>` : '<span class="pill ok">ปกติ</span>'}</div>
+        <div class="st"><div>กลุ่ม<b>${gs.length}</b></div><div>จุดข้อมูล<b>${pointCount(cw)}</b></div><div>ON อยู่<b>${so.filter(({ w, it }) => (lv(w, it) || {}).v === 'on').length}/${so.length}</b></div></div>
+        <div class="gl">${gs.map((g) => `<span style="color:${esc(g.color)}">■</span> ${esc(g.name)}`).join(' &nbsp; ')}</div></div>`;
+    }).join('');
+    a.innerHTML = sws.length ? `<div class="card tcard"><div class="table-wrap"><table class="t"><tr><th>โรง</th><th>กลุ่ม</th><th>การ์ด</th><th>รายการ</th><th>สถานะ</th><th>อัปเดต</th><th>สั่งงาน</th></tr>${sws.map(({ w, it }) => {
+      const l = lv(w, it), s = l ? l.v : 'unk', c = canCtl(w);
+      return `<tr><td>${esc(siteName(w))}</td><td>${esc(groupName(w))}</td><td>${esc(w.name)}</td><td>${esc((it.lab || {}).t || '')}</td><td><span class="lmp ${s === 'on' ? 'on' : ''}"></span>${s === 'on' ? 'ON' : s === 'off' ? 'OFF' : '–'}</td>
+        <td>${l ? ago(l.t) : '–'}</td><td><button class="btn s mini ${s === 'on' ? 'act' : ''}" data-cmd="on" data-w="${w.id}" data-i="${it.id}" ${c ? '' : 'disabled'}>ON</button> <button class="btn s mini ${s === 'off' ? 'act' : ''}" data-cmd="off" data-w="${w.id}" data-i="${it.id}" ${c ? '' : 'disabled'}>OFF</button>${c ? '' : ' 🔒'}</td></tr>`;
+    }).join('')}</table></div></div>` : '<div class="empty box2">ไม่มีปุ่ม ON/OFF</div>';
+    b.innerHTML = st.length ? `<div class="card tcard"><div class="table-wrap"><table class="t"><tr><th>โรง</th><th>กลุ่ม</th><th>การ์ด</th><th>Topic</th><th>ข้อมูลล่าสุด</th></tr>${st.map((w) => `<tr><td>${esc(siteName(w))}</td><td>${esc(groupName(w))}</td><td>${esc(w.name)}</td>
+      <td style="font-family:'JetBrains Mono',Consolas,monospace;font-size:12.5px">${esc([...new Set(subsOf(w).map((x) => x.topic))].join(', '))}</td><td><span class="pill bad">${lastT(w) ? ago(lastT(w)) : 'ยังไม่เคยได้รับ'}</span></td></tr>`).join('')}</table></div></div>`
+      : '<div class="empty box2" style="color:var(--ok)">✓ ทุกการ์ดอัปเดตปกติ</div>';
+  }
+  setInterval(renderOvLive, 2000);
+
+  // =============== หน้าผู้ใช้ & สิทธิ์ ===============
+  function renderUsers() {
+    $('#pg').innerHTML = `<div class="pghead"><h2>ผู้ใช้ทั้งหมด</h2><span class="sp"></span><button class="btn primary" id="u-add">+ เพิ่มผู้ใช้</button></div>
+      <div class="card tcard"><div class="table-wrap"><table class="t"><tr><th>ชื่อ</th><th>Username</th><th>บทบาท</th><th>โรงที่เข้าได้</th><th>สิทธิ์</th><th></th></tr>${cfg.users.map((u) => `<tr>
+        <td><b>${esc(u.name)}</b></td><td style="font-family:Consolas,monospace">${esc(u.username)}</td><td><span class="role">${ROLES[u.role]}</span></td>
+        <td>${u.role === 'admin' ? '<span class="pill ok">ทุกโรง</span>' : u.sites.map((sid) => `<span class="pill off">🏭 ${esc((cfg.sites.find((x) => x.id === sid) || {}).name || '?')}</span>`).join(' ') || '<span class="pill bad">ยังไม่ได้ให้สิทธิ์</span>'}</td>
+        <td style="font-size:12.5px;color:var(--mute)">${{ admin: 'ทุกอย่าง', site_admin: 'ดู · สั่งงาน · จัดหน้า Dashboard', operator: 'ดู · สั่งงาน', viewer: 'ดูอย่างเดียว' }[u.role]}</td>
+        <td><button class="btn s mini" data-uedit="${u.id}">แก้ไข</button></td></tr>`).join('')}</table></div></div>
+      <div class="hint" style="margin-top:10px">ระบบจริง: รหัสผ่านเก็บแบบเข้ารหัส · Server ตรวจสิทธิ์ทุกครั้งที่กดสั่งงาน ผู้ใช้โรงหนึ่งสั่งอุปกรณ์อีกโรงไม่ได้</div>`;
+  }
+  function openUser(u) {
+    const d = u ? JSON.parse(JSON.stringify(u)) : { id: 'u' + uid(), name: '', username: '', role: 'operator', sites: [] };
+    const draw = () => {
+      $('#modal').innerHTML = `<h3>${u ? 'แก้ไขผู้ใช้' : 'เพิ่มผู้ใช้'}</h3>
+        <div class="frow"><label class="f">ชื่อที่แสดง<input id="u-name" value="${esc(d.name)}"></label><label class="f">Username<input id="u-user" value="${esc(d.username)}"></label></div>
+        <label class="f">รหัสผ่าน<input type="password" placeholder="${u ? 'เว้นว่าง = ไม่เปลี่ยน' : 'ตั้งรหัสผ่าน'}"></label>
+        <label class="f">บทบาท<select id="u-role">${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${d.role === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        ${d.role === 'admin' ? '<div class="hint">ผู้ดูแลระบบเข้าได้ทุกโรงอัตโนมัติ</div>' : `<label class="f">โรงที่เข้าได้<div class="chk">${cfg.sites.map((x) => `<label><input type="checkbox" data-us="${x.id}" ${d.sites.includes(x.id) ? 'checked' : ''}>🏭 ${esc(x.name)}</label>`).join('')}</div></label>`}
+        <div class="foot"><span>${u && u.id !== 'u1' ? '<button class="btn danger" id="u-del">ลบผู้ใช้</button>' : ''}</span><span style="display:flex;gap:8px"><button class="btn" id="u-cancel">ยกเลิก</button><button class="btn primary" id="u-save">บันทึก</button></span></div>`;
+      $('#u-role').onchange = (e) => { d.name = $('#u-name').value; d.username = $('#u-user').value; d.role = e.target.value; draw(); };
+      $('#u-cancel').onclick = close;
+      $('#u-save').onclick = () => {
+        d.name = $('#u-name').value.trim(); d.username = $('#u-user').value.trim();
+        if (!d.name || !d.username) return alert('กรุณาใส่ชื่อและ Username');
+        d.sites = [...document.querySelectorAll('[data-us]')].filter((x) => x.checked).map((x) => x.dataset.us);
+        const i = cfg.users.findIndex((x) => x.id === d.id); if (i >= 0) cfg.users[i] = d; else cfg.users.push(d);
+        save(); close(); render();
+      };
+      if ($('#u-del')) $('#u-del').onclick = () => { if (confirm('ลบผู้ใช้นี้?')) { cfg.users = cfg.users.filter((x) => x.id !== d.id); save(); close(); render(); } };
+    };
+    draw(); $('#mask').classList.add('show');
+  }
+
+  // =============== หน้า MQTT Broker ===============
+  function renderMqtt() {
+    $('#pg').innerHTML = `<div class="pghead"><h2>การเชื่อมต่อ MQTT</h2><span class="sp"></span><button class="btn primary" id="b-add">+ เพิ่ม Broker</button></div>
+      <div class="card tcard"><div class="table-wrap"><table class="t"><tr><th>ชื่อ</th><th>Host : Port</th><th>Username</th><th>TLS</th><th>สถานะ</th><th>ใช้กับโรง</th><th></th></tr>${cfg.brokers.map((b) => `<tr>
+        <td><b>${esc(b.name)}</b></td><td style="font-family:Consolas,monospace">${esc(b.host)}:${esc(b.port)}</td><td>${esc(b.user || '–')}</td><td>${b.tls ? 'mqtts' : '–'}</td>
+        <td><span class="pill ok">● เชื่อมต่อแล้ว (จำลอง)</span></td>
+        <td>${cfg.sites.filter((x) => x.broker === b.id).map((x) => `<span class="pill off">🏭 ${esc(x.name)}</span>`).join(' ') || '–'}</td>
+        <td><button class="btn s mini" data-bedit="${b.id}">แก้ไข</button></td></tr>`).join('')}</table></div></div>
+      <div class="hint" style="margin-top:10px">ทุกโรงใช้ Broker ตัวเดียวกันได้ หรือแยก Broker ต่อโรงก็ได้ (เลือกในฟอร์มแก้ไขโรง) · การ์ดรับ/ส่ง Topic ผ่าน Broker ของโรงที่การ์ดอยู่</div>`;
+  }
+  function openBroker(b) {
+    const d = b ? { ...b } : { id: 'b' + uid(), name: '', host: '', port: 1883, user: '', tls: false };
+    simpleForm(b ? 'แก้ไข Broker' : 'เพิ่ม Broker', [
+      { id: 'name', label: 'ชื่อ', value: d.name, ph: 'เช่น Broker โรงงาน 2' }, { id: 'host', label: 'Host / Domain', value: d.host, ph: 'เช่น 192.168.1.10' },
+      { id: 'port', label: 'Port', value: d.port, type: 'number' }, { id: 'user', label: 'Username', value: d.user }, { id: 'pass', label: 'Password', value: '', type: 'password', ph: b ? 'เว้นว่าง = ไม่เปลี่ยน' : '' }],
+    (v) => { delete v.pass; const n = { ...d, ...v }; const i = cfg.brokers.findIndex((x) => x.id === n.id); if (i >= 0) cfg.brokers[i] = n; else cfg.brokers.push(n); },
+    b && cfg.brokers.length > 1 && (() => { if (!confirm('ลบ Broker นี้?')) return false; cfg.brokers = cfg.brokers.filter((x) => x.id !== b.id); cfg.sites.forEach((x) => { if (x.broker === b.id) x.broker = cfg.brokers[0].id; }); return true; }));
+  }
+
+
+  // =============== ปุ่ม ON/OFF และป้อนค่า ===============
+  document.addEventListener('click', (e) => {
+    if (editing) return;
+    const b = e.target.closest('[data-cmd]');
+    if (b) {
+      const w = W(b.dataset.w), it = IT(w, b.dataset.i), payload = b.dataset.cmd === 'on' ? it.onPayload : it.offPayload;
+      if (!canCtl(w)) return;
+      publish(it.cmdTopic, payload);
+      document.querySelectorAll(`[data-cmd][data-i="${it.id}"]`).forEach((x) => (x.disabled = true));
+      const wsx = $(`#ws-${w.id}-${it.id}`); if (wsx) wsx.textContent = `กำลังส่ง ${payload} … รอสถานะตอบกลับ`;
+      if (!it.stateTopic) setTimeout(() => { live[w.id + ':' + it.id] = { v: b.dataset.cmd, t: Date.now() }; paint(w.id); renderOvLive(); }, 300);
+      return;
+    }
+    const pm = e.target.closest('[data-step]');
+    if (pm) { const w = W(pm.dataset.w), it = IT(w, pm.dataset.i), i = $(`#in-${w.id}-${it.id}`);
+      i.value = Math.min(+it.max, Math.max(+it.min, (parseFloat(i.value) || 0) + (+pm.dataset.step) * (+it.step || 1))).toFixed(+it.decimals || 0); return; }
+    const sb = e.target.closest('[data-send]');
+    if (sb) {
+      const w = W(sb.dataset.send), it = IT(w, sb.dataset.i), k = `${w.id}-${it.id}`, v = parseFloat($('#in-' + k).value), wt = $('#wi-' + k);
+      if (!canCtl(w)) return;
+      if (!isFinite(v)) { wt.textContent = '⚠ กรุณาใส่ตัวเลข'; return; }
+      if (v < +it.min || v > +it.max) { wt.textContent = `⚠ ต้องอยู่ระหว่าง ${it.min} – ${it.max}`; return; }
+      const payload = String(it.tpl || '{value}').split('{value}').join(String(v));
+      publish(it.cmdTopic, payload); sb.disabled = true; wt.textContent = `กำลังส่ง ${payload} …`; document.activeElement.blur();
+      if (!it.stateTopic) setTimeout(() => { live[w.id + ':' + it.id] = { v, t: Date.now() }; paint(w.id); }, 300);
+    }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id && e.target.id.startsWith('in-')) { const p = e.target.closest('.vc-main'); const b = p && p.querySelector('[data-send]'); if (b) b.click(); } });
+
+  // =============== ลากวางอิสระ + ย่อ/ขยาย (โหมดแก้ไข) ===============
+  let drag = null, rsz = null;
+  const cellAt = (grid, px, py, w) => {
+    const gb = grid.getBoundingClientRect(), unit = (gb.width + 18) / 12;
+    return { x: Math.max(1, Math.min(13 - w.w, Math.round((px - gb.left) / unit) + 1)), y: Math.max(1, Math.round((py - gb.top) / 10) + 1) };
+  };
+  document.addEventListener('pointerdown', (e) => {
+    if (!editing) return;
+    const h = e.target.closest('[data-rs]');
+    if (h) { e.preventDefault(); const w = W(h.dataset.rs); rsz = { w, el: h.parentElement }; rsz.el.classList.add('resizing'); return; }
+    if (e.target.closest('.wedit, .addi')) return;
+    const c = e.target.closest('[data-card]'); if (!c) return;
+    e.preventDefault();
+    const r = c.getBoundingClientRect(), w = W(c.dataset.card);
+    drag = { w, el: c, dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, ghost: null, grid: null, to: null, moved: false };
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (rsz) {
+      const grid = rsz.el.parentElement, gb = grid.getBoundingClientRect(), r = rsz.el.getBoundingClientRect(), unit = (gb.width + 18) / 12;
+      const w = Math.max(2, Math.min(13 - rsz.w.x, Math.round((e.clientX - r.left + 18) / unit)));
+      const h = Math.max(4, Math.min(120, Math.round((e.clientY - r.top + 18) / 10)));
+      if (w === rsz.w.w && h === rsz.w.h) return;
+      rsz.w.w = w; rsz.w.h = h; rsz.el.style.gridColumn = `${rsz.w.x} / span ${w}`; rsz.el.style.gridRow = `${rsz.w.y} / span ${h}`;
+      rsz.el.querySelector('.rs').dataset.size = `${w}/12 · สูง ${h * 10 - 18}px`;
+      return;
+    }
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+    if (!drag.moved) { drag.moved = true; drag.el.classList.add('dragging'); drag.ghost = document.createElement('div'); drag.ghost.className = 'ghost'; }
+    drag.el.style.transform = `translate(${e.clientX - drag.sx}px,${e.clientY - drag.sy}px)`;
+    const under = document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest && x.closest('[data-grid]')).find(Boolean);
+    if (!under) return;
+    const to = cellAt(under, e.clientX - drag.dx, e.clientY - drag.dy, drag.w);
+    drag.grid = under; drag.to = to;
+    if (drag.ghost.parentElement !== under) under.appendChild(drag.ghost);
+    drag.ghost.style.gridColumn = `${to.x} / span ${drag.w.w}`; drag.ghost.style.gridRow = `${to.y} / span ${drag.w.h}`;
+  });
+  document.addEventListener('pointerup', () => {
+    if (rsz) { rsz.el.classList.remove('resizing'); resolve(rsz.w.group, rsz.w); rsz = null; save(); render(); return; }
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (!d.moved) return;
+    if (d.grid && d.to) { d.w.group = d.grid.dataset.grid; d.w.x = d.to.x; d.w.y = d.to.y; resolve(d.w.group, d.w); save(); }
+    render();
+  });
+
+
+  // =============== ฟอร์มการ์ด: เลือกเองว่าในการ์ดมีอะไรบ้าง ===============
+  let draft = null;
+  const NEWITEM = {
+    val: () => ({ id: nid(), t: 'val', lab: L('ค่าที่วัดได้'), topic: '', format: 'json', key: '', unit: '', decimals: 1 }),
+    sw: () => ({ id: nid(), t: 'sw', lab: L('สั่ง ON / OFF'), cmdTopic: '', onPayload: 'ON', offPayload: 'OFF', stateTopic: '', stateFormat: 'raw', stateKey: '', stateOn: 'ON', stateOff: 'OFF' }),
+    inp: () => ({ id: nid(), t: 'inp', lab: L('ป้อนค่า'), cmdTopic: '', tpl: '{value}', min: 0, max: 100, step: 1, unit: '', decimals: 1, stateTopic: '', stateFormat: 'raw', stateKey: '' }),
+    txt: () => ({ id: nid(), t: 'txt', content: 'ข้อความ', size: 14, bold: false, color: '#FFFFFF', align: 'left' })
+  };
+  function openCard(w, gid, addType, focusAdd) {
+    draft = w ? JSON.parse(JSON.stringify(w)) : { id: 'w' + uid(), group: gid, type: 'card', name: '', grad: 'g1', items: [], pin: false };
+    draft._new = !w; draft._open = null;
+    if (addType) { const it = NEWITEM[addType](); draft.items.push(it); draft._open = it.id; }
+    drawForm(); $('#mask').classList.add('show');
+    if (focusAdd) { const a = $('.iadd'); if (a) { a.scrollIntoView({ block: 'center' }); a.classList.add('flash'); } }
+  }
+  function openText(w, gid) {
+    draft = w ? JSON.parse(JSON.stringify(w)) : { id: 'w' + uid(), group: gid, type: 'text', grad: 'g1', text: { content: 'ข้อความ', size: 18, bold: true, align: 'left', color: '#2A2440', bg: 'none' } };
+    draft._new = !w; drawForm(); $('#mask').classList.add('show');
+  }
+  const get = (path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), draft);
+  const set = (path, v) => { const ks = path.split('.'), last = ks.pop(); ks.reduce((o, k) => (o[k] = o[k] || {}), draft)[last] = v; };
+  const seg = (path, val, opts) => `<div class="fseg">${opts.map(([v, t]) => `<button type="button" data-seg="${path}" data-v="${v}" class="${String(val) === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const inp = (path, label, ph = '', type = 'text') => `<label class="f">${label}<input data-k="${path}" type="${type}" value="${esc(get(path))}" placeholder="${esc(ph)}"></label>`;
+  const labRow = (p) => `<div class="frow" style="grid-template-columns:2fr 1fr .8fr 1fr;align-items:end">${inp(p + '.lab.t', 'หัวข้อ (ว่าง = ไม่แสดง)')}${inp(p + '.lab.size', 'ขนาด (px)', '', 'number')}
+      <label class="f">สี<input data-k="${p}.lab.color" type="color" value="${esc(get(p + '.lab.color'))}" style="padding:4px"></label>
+      <label class="f">ตัวหนา<select data-k="${p}.lab.bold"><option value="">ปกติ</option><option value="1" ${get(p + '.lab.bold') ? 'selected' : ''}>หนา</option></select></label></div>`;
+  const fmtSeg = (p, key) => seg(p + '.' + key, get(p + '.' + key), [['json', 'JSON (เลือกคีย์)'], ['raw', 'ค่าล้วน']]);
+  function itemFields(it, i) {
+    const p = 'items.' + i;
+    if (it.t === 'val') return `${labRow(p)}${inp(p + '.topic', 'Topic', 'เช่น factory/line1')}
+      <label class="f">รูปแบบ Payload ${fmtSeg(p, 'format')}</label>
+      ${it.format === 'json' ? inp(p + '.key', 'คีย์ใน JSON', 'เช่น temp หรือ data.t หรือ values.0') + '<div class="hint">คีย์ซ้อนใช้จุดคั่น เช่น data.t · ตัวใน Array ใช้เลขลำดับ เช่น values.0</div>' : ''}
+      <div class="frow">${inp(p + '.unit', 'หน่วย', 'เช่น °C')}${inp(p + '.decimals', 'ทศนิยม', '', 'number')}</div>
+      <label class="f">ทดสอบ: วางตัวอย่าง Payload<textarea data-k="${p}._sample" placeholder='{"temp":25.3}'>${esc(it._sample || '')}</textarea></label><div id="tres-${i}"></div>`;
+    if (it.t === 'sw') return `${labRow(p)}${inp(p + '.cmdTopic', 'Topic คำสั่ง', 'เช่น plc/pump1/set')}
+      <div class="frow">${inp(p + '.onPayload', 'Payload เมื่อกด ON')}${inp(p + '.offPayload', 'Payload เมื่อกด OFF')}</div>
+      <div class="hint">เช่น ON / OFF, 1 / 0 หรือ JSON เช่น {"relay":1}</div>
+      ${inp(p + '.stateTopic', 'Topic สถานะ (อ่านกลับ)', 'ใช้ Topic เดียวกับคำสั่งก็ได้ · เว้นว่าง = จำค่าที่กดล่าสุด')}
+      <label class="f">รูปแบบ Payload สถานะ ${fmtSeg(p, 'stateFormat')}</label>
+      ${it.stateFormat === 'json' ? inp(p + '.stateKey', 'คีย์ใน JSON', 'เช่น relay') : ''}
+      <div class="frow">${inp(p + '.stateOn', 'ค่าที่หมายถึง ON')}${inp(p + '.stateOff', 'ค่าที่หมายถึง OFF')}</div>`;
+    if (it.t === 'inp') return `${labRow(p)}${inp(p + '.cmdTopic', 'Topic ที่จะส่งไป', 'เช่น plc/line1/speed/set')}
+      ${inp(p + '.tpl', 'รูปแบบ Payload', '{value}')}<div class="hint">ใช้ <b>{value}</b> แทนตัวเลขที่ป้อน เช่น {value} หรือ {"sp":{value}}</div>
+      <div class="frow">${inp(p + '.min', 'ค่าต่ำสุด', '', 'number')}${inp(p + '.max', 'ค่าสูงสุด', '', 'number')}</div>
+      <div class="frow">${inp(p + '.step', 'ปุ่ม + / − เพิ่มทีละ', '', 'number')}${inp(p + '.unit', 'หน่วย')}</div>
+      ${inp(p + '.decimals', 'ทศนิยม', '', 'number')}<div id="tpl-${i}"></div>
+      ${inp(p + '.stateTopic', 'Topic ค่าปัจจุบัน (ไม่บังคับ)', 'เว้นว่าง = แสดงค่าที่ส่งล่าสุด')}
+      <label class="f">รูปแบบ Payload ค่าปัจจุบัน ${fmtSeg(p, 'stateFormat')}</label>
+      ${it.stateFormat === 'json' ? inp(p + '.stateKey', 'คีย์ใน JSON', 'เช่น sp') : ''}`;
+    return `<label class="f">ข้อความ (ขึ้นบรรทัดใหม่ได้)<textarea data-k="${p}.content" style="font-family:inherit;font-size:14px">${esc(it.content)}</textarea></label>
+      <div class="frow" style="grid-template-columns:1fr .8fr 1fr;align-items:end">${inp(p + '.size', 'ขนาด (px)', '', 'number')}<label class="f">สี<input data-k="${p}.color" type="color" value="${esc(it.color)}" style="padding:4px"></label>
+      <label class="f">ตัวหนา<select data-k="${p}.bold"><option value="">ปกติ</option><option value="1" ${it.bold ? 'selected' : ''}>หนา</option></select></label></div>
+      <label class="f">จัดวาง ${seg(p + '.align', it.align, [['left', 'ชิดซ้าย'], ['center', 'กึ่งกลาง'], ['right', 'ชิดขวา']])}</label>`;
+  }
+  const summary = (it) => it.t === 'txt' ? String(it.content).split('\n')[0] : [(it.lab || {}).t, it.t === 'val' ? it.topic : it.cmdTopic].filter(Boolean).join(' · ');
+  const groupsSel = (gid) => cfg.sites.filter((s) => canEdit(s.id)).map((s) => `<optgroup label="🏭 ${esc(s.name)}">${cfg.groups.filter((g) => g.site === s.id).map((g) => `<option value="${g.id}" ${g.id === gid ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</optgroup>`).join('');
+  const gradPick = () => `<label class="f">สีการ์ด<div class="fseg">${Object.keys(GRAD).map((g) => `<button type="button" data-seg="grad" data-v="${g}" class="sw8" style="background:${GRAD[g]};border:3px solid ${draft.grad === g ? '#2A2440' : 'transparent'}"></button>`).join('')}</div></label>`;
+  function drawForm() {
+    const d = draft, scroll = $('#mask').scrollTop;
+    if (d.type === 'text') {
+      const t = d.text;
+      $('#modal').innerHTML = `<h3>${d._new ? 'เพิ่มข้อความ' : 'แก้ไขข้อความ'}</h3>
+        <label class="f">อยู่ในโรง / กลุ่ม<select data-k="group">${groupsSel(d.group)}</select></label>
+        <label class="f">ข้อความ (ขึ้นบรรทัดใหม่ได้)<textarea data-k="text.content" style="font-family:inherit;font-size:14px">${esc(t.content)}</textarea></label>
+        <div class="frow" style="grid-template-columns:1fr .8fr 1fr;align-items:end">${inp('text.size', 'ขนาด (px)', '', 'number')}<label class="f">สีตัวอักษร<input data-k="text.color" type="color" value="${esc(t.color)}" style="padding:4px"></label>
+          <label class="f">ตัวหนา<select data-k="text.bold"><option value="">ปกติ</option><option value="1" ${t.bold ? 'selected' : ''}>หนา</option></select></label></div>
+        <label class="f">จัดวาง ${seg('text.align', t.align, [['left', 'ชิดซ้าย'], ['center', 'กึ่งกลาง'], ['right', 'ชิดขวา']])}</label>
+        <label class="f">พื้นหลัง ${seg('text.bg', t.bg, [['none', 'โปร่งใส'], ['white', 'กล่องขาว'], ['grad', 'สีการ์ด']])}</label>
+        ${t.bg === 'grad' ? gradPick() : ''}
+        <div class="foot"><span>${d._new ? '' : '<button class="btn danger" id="f-del">ลบ</button>'}</span><span class="inline" style="gap:8px"><button class="btn" id="f-cancel">ยกเลิก</button><button class="btn primary" id="f-save">บันทึก</button></span></div>`;
+      $('#mask').scrollTop = scroll; return;
+    }
+    $('#modal').innerHTML = `<h3>${d._new ? 'เพิ่มการ์ด' : 'แก้ไขการ์ด'}</h3>
+      <div class="frow">${inp('name', 'ชื่อการ์ด', 'เช่น ปั๊มน้ำ 1')}<label class="f">อยู่ในโรง / กลุ่ม<select data-k="group">${groupsSel(d.group)}</select></label></div>
+      <div class="ilist-h"><b>รายการในการ์ด</b><span class="muted small">เรียงจากบนลงล่างตามลำดับนี้ · กดที่หัวรายการเพื่อเปิด/ปิดการตั้งค่า</span></div>
+      ${d.items.map((it, i) => `<div class="ibox ${d._open === it.id ? 'open' : ''}">
+        <div class="ihead" data-toggle="${it.id}"><span class="itag t-${it.t}">${ITYPES[it.t]}</span><span class="isum">${esc(summary(it)) || '<i class="muted">ยังไม่ได้ตั้งค่า</i>'}</span>
+          <span class="iact"><button type="button" data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} title="เลื่อนขึ้น">↑</button><button type="button" data-mv="${i}" data-d="1" ${i < d.items.length - 1 ? '' : 'disabled'} title="เลื่อนลง">↓</button><button type="button" data-rm="${i}" title="ลบรายการ">✕</button></span></div>
+        ${d._open === it.id ? `<div class="ibody">${itemFields(it, i)}</div>` : ''}</div>`).join('') || '<div class="empty box2" style="padding:18px">ยังไม่มีรายการ · เลือกจากปุ่มด้านล่างว่าจะใส่อะไรในการ์ด</div>'}
+      <div class="iadd"><span>+ เพิ่มในการ์ด:</span>${Object.entries(ITYPES).map(([k, t]) => `<button type="button" class="btn s" data-additem="${k}">+ ${t}</button>`).join('')}</div>
+      <label class="f chkline"><input type="checkbox" id="f-pin" ${d.pin ? 'checked' : ''}> 📌 ปักหมุดในหน้าภาพรวม</label>
+      ${gradPick()}
+      <div class="foot"><span>${d._new ? '' : '<button class="btn danger" id="f-del">ลบการ์ด</button>'}</span><span class="inline" style="gap:8px"><button class="btn" id="f-cancel">ยกเลิก</button><button class="btn primary" id="f-save">บันทึก</button></span></div>`;
+    d.items.forEach((it, i) => { testPayload(i); tplPrev(i); });
+    $('#mask').scrollTop = scroll;
+  }
+  function tplPrev(i) {
+    const out = $('#tpl-' + i), it = draft.items[i]; if (!out || !it) return;
+    const ex = (+it.min || 0) + (+it.step || 1);
+    out.innerHTML = `<div class="test">ตัวอย่าง: ป้อน ${ex} → ส่ง <b>${esc(String(it.tpl || '{value}').split('{value}').join(String(ex)))}</b></div>`;
+  }
+  function testPayload(i) {
+    const out = $('#tres-' + i), it = draft.items[i]; if (!out || !it) return;
+    if (!it._sample) { out.innerHTML = ''; return; }
+    try { const v = pick(it._sample, it.format, it.key); out.innerHTML = `<div class="test">ได้ค่า: <b>${fmt(it.decimals, v)} ${esc(it.unit)}</b></div>`; }
+    catch (err) { out.innerHTML = `<div class="test bad">${esc(err.message)}</div>`; }
+  }
+  $('#modal').addEventListener('input', (e) => {
+    const k = e.target.dataset.k; if (!k || !draft) return;
+    set(k, e.target.tagName === 'SELECT' && /bold$/.test(k) ? !!e.target.value : e.target.value);
+    const m = k.match(/^items\.(\d+)\./); if (m) { testPayload(+m[1]); tplPrev(+m[1]); }
+  });
+  $('#modal').addEventListener('change', (e) => { const k = e.target.dataset.k; if (k && draft) set(k, /bold$/.test(k) ? !!e.target.value : e.target.value); });
+  $('#modal').addEventListener('click', (e) => {
+    if (!draft) return;
+    const s = e.target.closest('[data-seg]');
+    if (s) { set(s.dataset.seg, s.dataset.v); drawForm(); return; }
+    const tg = e.target.closest('[data-toggle]');
+    if (tg && !e.target.closest('.iact')) { draft._open = draft._open === tg.dataset.toggle ? null : tg.dataset.toggle; drawForm(); return; }
+    const mv = e.target.closest('[data-mv]');
+    if (mv) { const i = +mv.dataset.mv, j = i + (+mv.dataset.d); [draft.items[i], draft.items[j]] = [draft.items[j], draft.items[i]]; drawForm(); return; }
+    const rm = e.target.closest('[data-rm]');
+    if (rm) { if (confirm('ลบรายการนี้ออกจากการ์ด?')) { draft.items.splice(+rm.dataset.rm, 1); drawForm(); } return; }
+    const ad = e.target.closest('[data-additem]');
+    if (ad) { const it = NEWITEM[ad.dataset.additem](); draft.items.push(it); draft._open = it.id; drawForm(); return; }
+    if (e.target.id === 'f-cancel') return close();
+    if (e.target.id === 'f-del') { if (confirm('ลบการ์ดนี้?')) { cfg.widgets = cfg.widgets.filter((w) => w.id !== draft.id); save(); close(); render(); } return; }
+    if (e.target.id !== 'f-save') return;
+    const d = draft;
+    if (d.type === 'card') {
+      if (!String(d.name).trim()) return alert('กรุณาใส่ชื่อการ์ด');
+      for (const [i, it] of d.items.entries()) {
+        const n = `รายการที่ ${i + 1} (${ITYPES[it.t]}): `;
+        if (it.t === 'val' && !String(it.topic).trim()) { d._open = it.id; drawForm(); return alert(n + 'กรุณาใส่ Topic'); }
+        if ((it.t === 'sw' || it.t === 'inp') && !String(it.cmdTopic).trim()) { d._open = it.id; drawForm(); return alert(n + 'กรุณาใส่ Topic ที่จะส่งไป'); }
+        if (it.t === 'inp' && !String(it.tpl).includes('{value}')) { d._open = it.id; drawForm(); return alert(n + 'รูปแบบ Payload ต้องมี {value}'); }
+        if (it.t === 'inp' && +it.min >= +it.max) { d._open = it.id; drawForm(); return alert(n + 'ค่าต่ำสุดต้องน้อยกว่าค่าสูงสุด'); }
+      }
+      d.pin = $('#f-pin').checked;
+    }
+    const clean = JSON.parse(JSON.stringify(d)); delete clean._new; delete clean._open; (clean.items || []).forEach((it) => delete it._sample);
+    const i = cfg.widgets.findIndex((w) => w.id === d.id), old = cfg.widgets[i];
+    const itemsChanged = !old || (old.items || []).map((x) => x.t).join() !== (clean.items || []).map((x) => x.t).join();
+    if (!clean.w) clean.w = clean.type === 'text' ? 6 : 3;
+    if (!old || itemsChanged) clean.h = Math.max(old ? old.h : 0, estH(clean));   // เพิ่มรายการแล้วการ์ดสูงขึ้นให้เอง
+    if (old && old.group !== clean.group) { clean.x = 0; clean.y = 0; }
+    if (i >= 0) cfg.widgets[i] = clean; else { clean.x = 0; clean.y = 0; cfg.widgets.push(clean); }
+    if (!clean.x) Object.assign(clean, firstFree(clean.group, clean)); else resolve(clean.group, clean);
+    const g = cfg.groups.find((x) => x.id === clean.group); if (g) site = g.site;
+    save(); close(); render();
+  });
+  const close = () => { $('#mask').classList.remove('show'); draft = null; };
+
+  // =============== ฟอร์มโรง / กลุ่ม ===============
+  function simpleForm(title, fields, onSave, onDel) {
+    $('#modal').innerHTML = `<h3>${title}</h3>${fields.map((f) => `<label class="f">${f.label}<input id="sf-${f.id}" type="${f.type || 'text'}" value="${esc(f.value)}" placeholder="${esc(f.ph || '')}" ${f.type === 'color' ? 'style="height:42px;padding:4px"' : ''}></label>${f.hint ? `<div class="hint">${f.hint}</div>` : ''}`).join('')}
+      <div class="foot"><span>${onDel ? '<button class="btn danger" id="sf-del">ลบ</button>' : ''}</span><span style="display:flex;gap:8px"><button class="btn" id="sf-cancel">ยกเลิก</button><button class="btn primary" id="sf-save">บันทึก</button></span></div>`;
+    $('#mask').classList.add('show');
+    $('#sf-cancel').onclick = close;
+    $('#sf-save').onclick = () => { const v = {}; fields.forEach((f) => (v[f.id] = $('#sf-' + f.id).value.trim())); if (!v[fields[0].id]) return alert('กรุณาใส่' + fields[0].label); onSave(v); save(); close(); render(); };
+    if (onDel) $('#sf-del').onclick = () => { if (onDel()) { save(); close(); render(); } };
+  }
+  function openSite(s) {
+    simpleForm(s ? 'แก้ไขโรง' : 'เพิ่มโรง', [
+      { id: 'name', label: 'ชื่อโรง', value: s ? s.name : '', ph: 'เช่น โรงงาน 3' },
+      { id: 'note', label: 'สถานที่ / คำอธิบาย', value: s ? s.note : '', ph: 'เช่น ระยอง', hint: 'แสดงเป็นตัวเล็กข้างชื่อแท็บ' }],
+    (v) => { if (s) Object.assign(s, v); else { const n = { id: 's' + uid(), broker: cfg.brokers[0].id, ...v }; cfg.sites.push(n); site = n.id; } },
+    s && (() => {
+      if (cfg.sites.length <= 1) { alert('ต้องมีอย่างน้อย 1 โรง'); return false; }
+      const gids = cfg.groups.filter((g) => g.site === s.id).map((g) => g.id);
+      if (!confirm(`ลบ "${s.name}" พร้อม ${gids.length} กลุ่มและการ์ดทั้งหมดในโรงนี้?`)) return false;
+      cfg.sites = cfg.sites.filter((x) => x !== s); cfg.groups = cfg.groups.filter((g) => g.site !== s.id); cfg.widgets = cfg.widgets.filter((w) => !gids.includes(w.group));
+      site = cfg.sites[0].id; return true;
+    }));
+  }
+  function openGroup(g) {
+    simpleForm(g ? 'แก้ไขกลุ่ม' : 'เพิ่มกลุ่ม (พื้นที่)', [
+      { id: 'name', label: 'ชื่อกลุ่ม', value: g ? g.name : '', ph: 'เช่น ห้องผลิต 2', hint: 'การ์ดในกลุ่มเดียวกันรับค่าจาก Topic ไหนก็ได้' },
+      { id: 'color', label: 'สีประจำกลุ่ม', value: g ? g.color : '#1E88E5', type: 'color' }],
+    (v) => { if (g) Object.assign(g, v); else cfg.groups.push({ id: 'g' + uid(), site, ...v }); },
+    g && (() => {
+      const n = cfg.widgets.filter((w) => w.group === g.id).length;
+      if (!confirm(n ? `กลุ่มนี้มี ${n} การ์ด ลบกลุ่มจะลบการ์ดด้วย ยืนยัน?` : 'ลบกลุ่มนี้?')) return false;
+      cfg.groups = cfg.groups.filter((x) => x !== g); cfg.widgets = cfg.widgets.filter((w) => w.group !== g.id); return true;
+    }));
+  }
+
+
+  // =============== ปุ่มทั่วไป ===============
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-edit],[data-addi],[data-add],[data-addtext],[data-gedit],[data-site],[data-sedit],[data-view],[data-goto],[data-uedit],[data-bedit],#u-add,#b-add,#b-edit,#b-group,#b-site'); if (!t) return;
+    if (t.dataset.view) { e.preventDefault(); view = t.dataset.view; return render(); }
+    if (t.dataset.goto) { site = t.dataset.goto; view = 'site'; save(); return render(); }
+    if (t.dataset.uedit) return openUser(cfg.users.find((u) => u.id === t.dataset.uedit));
+    if (t.id === 'u-add') return openUser(null);
+    if (t.dataset.bedit) return openBroker(cfg.brokers.find((b) => b.id === t.dataset.bedit));
+    if (t.id === 'b-add') return openBroker(null);
+    if (t.dataset.sedit) { e.stopPropagation(); return openSite(cfg.sites.find((s) => s.id === t.dataset.sedit)); }
+    if (t.dataset.site) { site = t.dataset.site; save(); return render(); }
+    if (t.id === 'b-edit') { editing = !editing; return render(); }
+    if (t.id === 'b-group') return openGroup(null);
+    if (t.id === 'b-site') return openSite(null);
+    if (t.dataset.edit) { const w = W(t.dataset.edit); return w.type === 'text' ? openText(w) : openCard(w); }
+    if (t.dataset.addi) return openCard(W(t.dataset.addi), null, null, true);
+    if (t.dataset.add) return openCard(null, t.dataset.add);
+    if (t.dataset.addtext) return openText(null, t.dataset.addtext);
+    if (t.dataset.gedit) return openGroup(cfg.groups.find((g) => g.id === t.dataset.gedit));
+  });
+  $('#mask').addEventListener('click', (e) => { if (e.target.id === 'mask') close(); });
+  $('#as-user').addEventListener('change', (e) => { me = e.target.value; editing = false; render(); });
+
+  const clock = () => { $('#now').textContent = new Date().toLocaleString('th-TH', { dateStyle: 'full', timeStyle: 'short' }); };
+  clock(); setInterval(clock, 30000);
+  render();
+  state('plc/line1/conveyor/state', dev.conveyor); state('plc/tank/a/pump', '0'); state('plc/line1/speed', '35');
+  state('plc/tank/a/config', '{"hi":90}'); state('plc/line1/light/set', '1'); state('site2/cold/comp', 'ON');
+  tick(); setInterval(tick, 3000);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+/* สไตล์เฉพาะ Template ของหน้า Dashboard */
+
+/* Bento */
+.bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); grid-auto-rows: 180px; gap: 16px; }
+.bento .tile { background: #fff; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+.bento .tile.hero { grid-column: span 2; grid-row: span 2; background: #1C1C1A; color: #F5F5F0; }
+.bento .tile.hero .num { font-size: clamp(64px, 8vw, 120px); font-weight: 700; line-height: 1; }
+.bento .tile .num { font-size: 46px; font-weight: 700; }
+.bento .tile .k { font-size: 15px; color: #57574F; }
+.bento .tile.hero .k { color: #D6D6CC; }
+.bento .tile.tint { background: var(--accent-soft); }
+.dash-bento { background: #EFEFEA; margin: -24px clamp(-32px, -2.5vw, -16px) -48px; padding: 24px clamp(16px, 2.5vw, 32px) 48px; min-height: 100%; }
+
+/* Gauges */
+.gauge-card { background: #fff; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.gauge-card.alarm { outline: 2px solid #D97706; }
+.gauge-card svg { width: 180px; height: 180px; }
+
+/* SCADA */
+.dash-scada { background: #C9CCD1; margin: -24px clamp(-32px, -2.5vw, -16px) -48px; padding: 18px clamp(16px, 2.5vw, 32px) 48px; font-family: 'Sarabun', 'Prompt', sans-serif; color: #1A1D21; }
+.scada-bar { background: #2B3036; color: #F1F3F5; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-weight: 700; letter-spacing: 1px; }
+.scada-panel { background: #E4E6E9; border: 2px solid #8C939C; padding: 14px; }
+.scada-panel .hd { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; border-bottom: 1px solid #8C939C; padding-bottom: 8px; margin-bottom: 10px; }
+.scada-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 14px; align-items: center; }
+.lcd { background: #101418; color: #6CF0A0; font-family: 'JetBrains Mono', Consolas, monospace; padding: 4px 8px; text-align: right; }
+.lcd.alarm { color: #FFC94D; }
+.scada-head { background: #2B3036; color: #F1F3F5; padding: 8px 12px; font-weight: 700; font-size: 14px; }
+
+/* Minimal */
+.dash-min { background: #fff; margin: -24px clamp(-32px, -2.5vw, -16px) -48px; padding: 48px clamp(16px, 5vw, 80px); min-height: 100%; font-family: 'Bai Jamjuree', 'Prompt', sans-serif; color: #111; }
+.min-big { font-size: clamp(56px, 7vw, 104px); font-weight: 300; line-height: 1.05; }
+.min-row { padding: 22px 0; border-bottom: 1px solid #DDD; }
+.min-row .v { font-size: 34px; }
+
+/* Dark Control Room */
+.dash-dark { background: #0B1220; color: #E6EDF7; margin: -24px clamp(-32px, -2.5vw, -16px) -48px; padding: 28px clamp(16px, 2.5vw, 32px) 48px; min-height: 100%; }
+.dk-card { background: #121B2E; border: 1px solid #1E2A44; border-radius: 12px; padding: 18px; }
+.dk-card.alarm { background: #1F1A0E; border-color: #A16207; }
+.dk-k { font-size: 13px; color: #94A3B8; }
+.dk-v { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 34px; font-weight: 700; color: #22D3EE; margin-top: 6px; }
+.dk-card.alarm .dk-v { color: #FBBF24; }
+.dk-card.alarm .dk-k { color: #FCD34D; }
+
+/* Premium: แถบหัว + แผงอุปกรณ์แสดงทุกค่า */
+.hero { position: relative; overflow: hidden; border-radius: 20px; padding: 26px 28px; color: #fff; background: var(--grad); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; box-shadow: 0 14px 34px color-mix(in srgb, var(--g-a) 28%, transparent); }
+.hero::after { content: ''; position: absolute; right: -60px; top: -80px; width: 280px; height: 280px; border-radius: 50%; background: rgba(255, 255, 255, .08); pointer-events: none; }
+.hero-t { font-size: 28px; font-weight: 600; }
+.hero-s { font-size: 14px; opacity: .9; margin-top: 2px; }
+.hero-stats { display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 12px; position: relative; z-index: 1; }
+@media (max-width: 760px) { .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } }
+.hs { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .22); border-radius: 14px; padding: 10px 14px; backdrop-filter: blur(6px); }
+.hs-v { font-size: 22px; font-weight: 600; line-height: 1.2; }
+.hs-k { font-size: 12px; opacity: .9; }
+.dgrid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); align-items: start; }
+.dpanel { background: #fff; border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; border: 1px solid #F0EAF5; }
+.dp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 16px 20px; border-bottom: 1px solid #F0EAF5; }
+.dp-head > div:nth-child(2) { min-width: 120px; }
+.dp-head { flex-wrap: nowrap; }
+@media (max-width: 480px) { .dp-head { flex-wrap: wrap; } }
+.dp-name { font-size: 18px; font-weight: 600; }
+.dp-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dp-meta { margin-left: auto; display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 6px 12px; font-size: 13px; }
+.dp-batt { display: inline-flex; align-items: center; gap: 6px; color: #4A4460; }
+.dp-st { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); font-weight: 500; }
+.dp-st.bad { background: var(--bad-bg); color: var(--bad); } .dp-st.bad .dot { background: var(--bad); }
+.dp-st.off { background: #F1F0F4; color: #4A4460; } .dp-st.off .dot { background: #9A93AE; }
+.dp-ago { color: var(--muted); font-size: 12px; width: 100%; text-align: right; }
+.dp-content { display: flex; flex-wrap: wrap; gap: 18px; padding: 18px; align-items: stretch; }
+.dp-body { flex: 1 1 300px; min-width: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.hero-gauge { flex: 0 0 230px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(180deg, #FBF9FD, #F4EFF8); border-radius: 16px; padding: 14px; }
+.hero-gauge svg { width: 190px; height: 190px; }
+.hero-lv { color: #fff; font-weight: 600; padding: 4px 16px; border-radius: 999px; margin-top: -26px; }
+.vt { position: relative; background: #fff; border: 1px solid #EEE8F3; border-radius: 14px; padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 6px; min-height: 112px; transition: transform .15s, box-shadow .15s; }
+.vt:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(80, 40, 120, .08); }
+.vt.alarm { border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: #FFF7FA; }
+.vt-k { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); line-height: 1.25; }
+.vt-ic { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.vt-v { font-size: 30px; font-weight: 600; line-height: 1.05; letter-spacing: -.3px; }
+.vt.alarm .vt-v { color: var(--bad); }
+.vt-u { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+.vt-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
+.vt-badge { color: #fff; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; align-self: center; }
+.vt-spark { width: 100%; height: 26px; margin-top: auto; display: block; }
+.vt-spark.empty { height: 26px; }
+.vt.state { justify-content: space-between; }
+.vt-statebox { display: flex; align-items: center; gap: 10px; font-size: 18px; line-height: 1.3; font-weight: 600; color: var(--ok); background: var(--ok-bg); border-radius: 10px; padding: 8px 12px; }
+.vt-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 20%, transparent); }
+.vt.state.on .vt-statebox { color: #9A3F05; background: #FDE9D6; }
+
+/* Premium (แนวตั้ง): การ์ดไล่สี 1 ใบต่อ 1 อุปกรณ์ */
+.vgrid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); align-items: start; }
+.vcard { border-radius: 20px; color: #fff; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 12px 28px rgba(80, 40, 120, .2); }
+.vc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.vc-name { font-size: 18px; font-weight: 600; }
+.vc-sub { font-size: 12px; opacity: .85; min-height: 4px; }
+.vc-main { background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .22); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.vc-mk { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: .95; }
+.vc-mv { font-size: 40px; font-weight: 600; line-height: 1.1; }
+.vc-mv span { font-size: 16px; font-weight: 400; margin-left: 6px; opacity: .9; }
+.vc-lv { align-self: flex-start; background: #fff; color: #2A2440; font-size: 12px; font-weight: 600; padding: 3px 12px; border-radius: 999px; }
+.vc-list { display: flex; flex-direction: column; }
+.vc-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid rgba(255, 255, 255, .18); font-size: 14px; }
+.vc-row:last-child { border-bottom: 0; }
+.vc-row b { font-weight: 600; font-size: 16px; white-space: nowrap; }
+.vc-row.alarm { background: rgba(255, 255, 255, .92); color: #A3204A; border-radius: 10px; padding: 9px 10px; }
+.vc-k { display: flex; align-items: center; gap: 8px; opacity: .95; }
+.vc-k svg { flex: none; }
+.vc-foot { display: flex; align-items: center; gap: 8px; font-size: 12px; opacity: .92; border-top: 1px solid rgba(255, 255, 255, .22); padding-top: 12px; }
+.vc-foot > span:first-child { margin-right: auto; }
+.vc-batt { width: 54px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.vc-batt span { display: block; height: 6px; background: #fff; }
+
+/* Premium: จัดให้สมดุล – การ์ดค่ามากสุดอยู่ซ้ายสูง 2 แถว, กราฟเติมช่องว่างด้านขวาล่าง */
+.vbal { display: grid; column-gap: 20px; row-gap: 0; grid-auto-rows: 10px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: stretch; }
+.vbal [data-key], .vbal #live-cards > [data-key] { margin-bottom: 20px; min-height: 0; overflow: auto; scrollbar-width: thin; }
+.vbal.measuring { grid-auto-rows: auto; align-items: start; }
+.vbal.measuring [data-key] { overflow: visible; align-self: start !important; height: auto !important; }
+.vbal .vcard:not(.tall) { align-self: stretch; }
+.vbal .vc-foot { margin-top: auto; }
+.vb-chart { display: flex; flex-direction: column; min-height: 300px; }
+.vbal .vb-chart { min-height: 0; }
+.vb-chartbox { position: relative; flex: 1; min-height: 140px; }
+.vb-donut { display: flex; flex-direction: column; gap: 4px; }
+.vb-donutbox { position: relative; height: 190px; margin: 12px 0; }
+.vb-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.vb-center b { font-size: 26px; }
+.dl-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.dl-row b { width: 42px; text-align: right; }
+@media (max-width: 1200px) {
+  .vbal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vbal { grid-auto-rows: auto; row-gap: 20px; }
+  .vbal [data-key] { grid-column: auto !important; grid-row: auto !important; margin-bottom: 0; overflow: visible; }
+  .vbal .vb-chart { min-height: 320px; }
+  .vbal .vb-chart, .vbal .vb-donut { grid-column: 1 / -1 !important; }
+}
+@media (max-width: 640px) { .vbal { grid-template-columns: minmax(0, 1fr); } }
+
+/* ปุ่มแก้สีการ์ด + หน้าต่างเลือกสี */
+.vc-edit { width: 30px; height: 30px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, .22); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+.vc-edit:hover { background: rgba(255, 255, 255, .38); }
+.color-pop { position: absolute; z-index: 60; width: 290px; background: #fff; border-radius: 16px; box-shadow: 0 16px 40px rgba(40, 20, 70, .22); padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
+.cp-prev { height: 54px; border-radius: 12px; }
+.cp-sw { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.cp-sw button { aspect-ratio: 1; border: 0; border-radius: 10px; cursor: pointer; }
+.cp-sw button:hover { outline: 2px solid #2A2440; outline-offset: 2px; }
+.color-pop input[type=color] { width: 100%; height: 40px; border: 1px solid var(--border); border-radius: 10px; padding: 3px; background: #fff; }
+
+/* กล่องกราฟ/โดนัท/เหตุการณ์ ที่เปลี่ยนเป็นพื้นสี */
+.card .vc-edit.pe { background: #F1ECF7; color: #6E6787; }
+.card .vc-edit.pe:hover { background: #E6DEF0; }
+[data-tinted] { color: #fff; }
+[data-tinted] .vc-edit.pe { background: rgba(255, 255, 255, .22); color: #fff; }
+[data-tinted] .muted, [data-tinted] .timeline .when { color: rgba(255, 255, 255, .82) !important; }
+[data-tinted] .timeline .ln { background: rgba(255, 255, 255, .25); }
+[data-tinted] .btn, [data-tinted] select.input { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .35); color: #fff; }
+[data-tinted] select.input option { color: #2A2440; }
+[data-tinted] .seg button.on { background: #fff; color: #2A2440; }
+[data-tinted] .empty { color: rgba(255, 255, 255, .85); }
+
+/* สถานะ MQTT + ปุ่มผู้ใช้ ในแถบหัว */
+.hero-right { position: relative; z-index: 1; }
+.hero-right .right { display: flex; align-items: center; gap: 12px; }
+.hero .status { background: rgba(255, 255, 255, .18); color: #fff; border: 1px solid rgba(255, 255, 255, .3); }
+.hero .status .dot { background: #7CF2A6; box-shadow: 0 0 0 3px rgba(124, 242, 166, .25); }
+.hero .status.off { background: rgba(163, 32, 74, .55); }
+.hero .status.off .dot { background: #FFB3C7; box-shadow: none; }
+.hero .avatar { background: rgba(255, 255, 255, .22); border: 2px solid rgba(255, 255, 255, .55); }
+
+/* จัดตำแหน่งการ์ด (ลากวาง) */
+.hero-btn { border: 1px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .16); color: #fff; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.hero-btn:hover, .hero-btn.on { background: #fff; color: var(--g-b, #3949AB); }
+.arrange-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: #FFF8E1; border: 1px dashed #E8A10C; color: #6B4A00; font-size: 14px; }
+.arrange-bar[hidden] { display: none; }
+.vbal.arranging > [data-key], .vbal.arranging #live-cards > [data-key] { cursor: grab; outline: 2px dashed rgba(60, 80, 160, .55); outline-offset: 3px; }
+.vbal.arranging [data-key] * { pointer-events: none; }
+.vbal.arranging .dragging { opacity: .45; }
+/* ปุ่มใน Hero (โหมด Monitor / แก้ไข / เสียงเตือน) ต้องแสดงบนมือถือด้วย ไม่ซ่อนเมื่อ hover: none */
+.vbal.arranging [data-key] { position: relative; }
+.vbal.arranging [data-key] > .rs-handle { pointer-events: auto; position: absolute; right: 4px; bottom: 4px; width: 26px; height: 26px; border-radius: 6px; cursor: nwse-resize; z-index: 5;
+  background: linear-gradient(135deg, transparent 50%, #3949AB 50%); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.vbal.arranging [data-key] > .rs-handle::after { content: attr(data-size); position: absolute; right: 0; bottom: 30px; font-size: 11px; font-weight: 600; color: #fff; background: #3949AB; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.vbal .resizing { outline-color: #3949AB !important; outline-style: solid !important; }

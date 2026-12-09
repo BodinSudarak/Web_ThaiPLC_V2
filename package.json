@@ -1,0 +1,10 @@
+{
+  "name": "thaiplc-iot-v2",
+  "version": "2.0.0",
+  "description": "ThaiPLC IoT V2 - Multi-site MQTT Dashboard (custom topics/payloads, ON/OFF and setpoint control, users per site)",
+  "main": "server.js",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node --no-warnings server.js" },
+  "dependencies": { "express": "^4.21.0", "mqtt": "^5.10.0" }
+}
