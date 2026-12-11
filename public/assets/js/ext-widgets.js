@@ -586,7 +586,7 @@
       }
       const pins = Array.isArray(it.pins) ? it.pins : [];
       const html = `<div class="wg-fp-stage">
-        <img src="${H.esc(it.imageUrl)}" alt="${H.esc((it.lab && it.lab.t) || 'Floor Plan')}">
+        <img src="${H.esc(it.imageUrl)}" alt="${H.esc((it.lab && it.lab.t) || 'Floor Plan')}" onerror="this.style.display='none';if(!this.parentElement.querySelector('.wg-fp-err')){const d=document.createElement('div');d.className='wg-fp-err small';d.style.cssText='padding:24px 12px;text-align:center;opacity:.85';d.textContent='⚠ โหลดรูปแปลนไม่สำเร็จ · กดแก้ไขการ์ดเพื่ออัปโหลดใหม่';this.parentElement.prepend(d);}">
         ${pins.map((pn) => {
           const rec = pn.refKey ? H.live[pn.refKey] : H.live[`${w.id}:${it.id}~${pn.id}`];
           const val = rec ? rec.v : null;
@@ -615,7 +615,7 @@
             <button type="button" class="btn s primary" data-fpplace="${i}" ${it.imageUrl ? '' : 'disabled'}>📍 จัดวางจุดบนรูป (${pins.length})</button>
           </div>
           ${H.inp(p + '.imageUrl', 'หรือระบุ URL รูปภาพ', '/uploads/fp_...')}
-          ${it.imageUrl ? `<div style="max-height:140px;overflow:hidden;border-radius:10px;border:1px solid var(--border)"><img src="${H.esc(it.imageUrl)}" style="width:100%;height:140px;object-fit:contain;background:#F1F5F9"></div>` : ''}
+          ${it.imageUrl ? `<div style="max-height:140px;overflow:hidden;border-radius:10px;border:1px solid var(--border)"><img src="${H.esc(it.imageUrl)}" style="width:100%;height:140px;object-fit:contain;background:#F1F5F9" onerror="this.parentElement.innerHTML='<div class=\\'small muted\\' style=\\'padding:18px;text-align:center\\'>⚠ โหลดรูปแปลนไม่สำเร็จ กรุณาอัปโหลดใหม่</div>'"></div>` : ''}
         </div>
         <div class="box stack" style="gap:8px">
           <div class="inline" style="justify-content:space-between"><b>ป้ายค่าบนแปลน (${pins.length} จุด)</b><button type="button" class="btn s" data-fpadd="${i}">＋ เพิ่มจุด</button></div>

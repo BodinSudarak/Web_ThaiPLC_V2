@@ -11,17 +11,28 @@
     if (btn) btn.style.display = '';
   });
 
+  const DEFAULT_LOGO_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><path d="M12 13v8"/></svg>';
+
   function applyBrandLogo(logoUrl) {
     const logoBox = document.querySelector('.brand .logo');
     if (!logoBox) return;
+    const resetDefault = () => {
+      logoBox.style.padding = '';
+      logoBox.style.background = '';
+      logoBox.innerHTML = DEFAULT_LOGO_SVG;
+    };
     if (logoUrl) {
-      logoBox.innerHTML = `<img src="${V2.esc(logoUrl)}" alt="Logo" style="width:100%;height:100%;object-fit:contain;border-radius:6px">`;
+      const img = document.createElement('img');
+      img.src = logoUrl;
+      img.alt = 'Logo';
+      img.style.cssText = 'width:100%;height:100%;object-fit:contain;border-radius:6px';
+      img.onerror = resetDefault;
+      logoBox.innerHTML = '';
+      logoBox.appendChild(img);
       logoBox.style.padding = '2px';
       logoBox.style.background = '#fff';
     } else {
-      logoBox.style.padding = '';
-      logoBox.style.background = '';
-      logoBox.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><path d="M12 13v8"/></svg>';
+      resetDefault();
     }
   }
 
@@ -50,7 +61,7 @@
       body.innerHTML = `
         <div class="small muted">อัปโหลดโลโก้บริษัทเพื่อแสดงแทนไอคอนเริ่มต้นทั้งในหน้า <b>เข้าสู่ระบบ (Login)</b> และแถบด้านข้างของ <b>Dashboard</b> (รองรับ PNG, JPG, WebP, SVG · สูงสุด 2 MB)</div>
         <div class="bkbox inline" style="gap:16px;flex-wrap:wrap;align-items:center">
-          <div style="width:68px;height:68px;border-radius:14px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;padding:6px;flex-shrink:0">
+          <div id="br-logo-preview" style="width:68px;height:68px;border-radius:14px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;padding:6px;flex-shrink:0">
             ${curUrl
               ? `<img src="${V2.esc(curUrl)}" alt="Company Logo" style="max-width:100%;max-height:100%;object-fit:contain">`
               : '<span class="small muted">ค่าเริ่มต้น</span>'}
@@ -70,6 +81,9 @@
           </div>
           <button type="button" class="btn s primary" id="br-pwa-btn" style="${deferredInstall ? '' : 'display:none'}">📲 ติดตั้งแอปบนเครื่องนี้</button>
         </div>`;
+
+      const prevImg = body.querySelector('#br-logo-preview img');
+      if (prevImg) prevImg.onerror = () => { prevImg.parentElement.innerHTML = '<span class="small muted">ไม่พบรูป</span>'; };
 
       const upBtn = body.querySelector('#br-logo-up');
       if (upBtn) upBtn.onclick = () => {

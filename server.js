@@ -32,7 +32,7 @@ const tg = new Telegram(store);
 const backup = new BackupManager(store, DB_FILE);
 const audit = new AuditLog(store);
 const explorer = new MqttExplorer(store);
-const uploads = new UploadManager(path.join(path.dirname(DB_FILE), 'uploads'));
+const uploads = new UploadManager(path.join(path.dirname(DB_FILE), 'uploads'), store);
 const translator = new Translator(store);
 const calc = new VirtualTagEngine(store, mq, logger);
 let scenes = null;
@@ -109,10 +109,13 @@ const changed = () => { cfgVer++; mq.sync(); logger.refresh(); alarms.refresh();
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', true);
-app.use(express.json({ limit: '1mb' }));
+const jsonDefault = express.json({ limit: '1mb' });
+const bigJson = express.json({ limit: '8mb' });
+const BIG_JSON_PATHS = new Set(['/api/settings/logo', '/api/uploads/floorplan']);
+app.use((req, res, next) => (BIG_JSON_PATHS.has(req.path) ? bigJson : jsonDefault)(req, res, next));
 app.use((req, res, next) => { res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('X-Frame-Options', 'SAMEORIGIN'); next(); });
 const wrap = (fn) => (req, res) => { try { const r = fn(req, res); if (r && r.then) r.then((v) => v !== undefined && !res.headersSent && res.json(v)).catch((e) => fail(res, e)); else if (r !== undefined && !res.headersSent) res.json(r); } catch (e) { fail(res, e); } };
-const fail = (res, e) => { if (!(e instanceof HttpError)) console.error(e); res.status(Number.isInteger(e.code) ? e.code : 500).json({ error: e.message || 'เกิดข้อผิดพลาด', ...(e.extra || {}) }); };
+const fail = (res, e) => { if (!(e instanceof HttpError)) console.error(e); const st = Number.isInteger(e.code) ? e.code : (Number.isInteger(e.status) ? e.status : 500); res.status(st).json({ error: e.message || 'เกิดข้อผิดพลาด', ...(e.extra || {}) }); };
 const ipOf = (req) => req.headers['cf-connecting-ip'] || req.ip;
 const auditReq = (req, info) => audit.record({ actorId: req.u ? req.u.id : '', actorName: req.u ? (req.u.name || req.u.username) : '', ip: ipOf(req), ...info });
 
@@ -184,6 +187,7 @@ app.get('/uploads/:file', (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'public, max-age=86400');
   if (info.isSvg) res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+  if (info.buf) return res.send(info.buf);
   res.sendFile(info.full);
 });
 app.post('/api/login/guest', wrap((req, res) => {
@@ -1118,8 +1122,7 @@ app.post('/api/calc/test', wrap((req) => {
 }));
 
 // ---------- Phase 4.2 & 4.3: อัปโหลดโลโก้บริษัท (White-label) & รูปแปลน Floor Plan ----------
-const bigJson = express.json({ limit: '8mb' });
-app.post('/api/settings/logo', bigJson, wrap((req) => {
+app.post('/api/settings/logo', wrap((req) => {
   need(isAdmin(req.u), 'เฉพาะผู้ดูแลระบบที่เปลี่ยนโลโก้ได้');
   let saved;
   try { saved = uploads.saveDataUrl((req.body || {}).dataUrl, { prefix: 'logo', maxBytes: 2 * 1024 * 1024 }); } catch (e) { bad(e.message); }
@@ -1127,6 +1130,7 @@ app.post('/api/settings/logo', bigJson, wrap((req) => {
   if (cur.logoUrl) uploads.removeByUrl(cur.logoUrl);
   store.setSetting('general', { ...cur, logoUrl: saved.url });
   auditReq(req, { category: 'admin', action: 'logo_upload', target: saved.name, detail: `${saved.mime} · ${saved.size} bytes` });
+  if (turso.enabled) turso.flush().catch(() => {});
   broadcast('config', { ver: ++cfgVer });
   return { ok: true, logoUrl: saved.url };
 }));
@@ -1136,14 +1140,16 @@ app.delete('/api/settings/logo', wrap((req) => {
   if (cur.logoUrl) uploads.removeByUrl(cur.logoUrl);
   store.setSetting('general', { ...cur, logoUrl: '' });
   auditReq(req, { category: 'admin', action: 'logo_delete', target: 'โลโก้บริษัท' });
+  if (turso.enabled) turso.flush().catch(() => {});
   broadcast('config', { ver: ++cfgVer });
   return { ok: true };
 }));
-app.post('/api/uploads/floorplan', bigJson, wrap((req) => {
+app.post('/api/uploads/floorplan', wrap((req) => {
   need(isAdmin(req.u) || req.u.role === 'site_admin', 'เฉพาะผู้ดูแลระบบหรือผู้ดูแลโรงที่อัปโหลดรูปแปลนได้');
   let saved;
   try { saved = uploads.saveDataUrl((req.body || {}).dataUrl, { prefix: 'fp', maxBytes: 5 * 1024 * 1024 }); } catch (e) { bad(e.message); }
   auditReq(req, { category: 'dashboard', action: 'floorplan_upload', target: saved.name, detail: `${saved.mime} · ${saved.size} bytes` });
+  if (turso.enabled) turso.flush().catch(() => {});
   return { ok: true, url: saved.url, name: saved.name, size: saved.size };
 }));
 

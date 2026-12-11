@@ -1,5 +1,5 @@
 // ThaiPLC IoT V2 Lightweight Service Worker — Cache App Shell เท่านั้น (ไม่แคช /api/* หรือ SSE)
-const CACHE_NAME = 'thaiplc-v2-shell-v9';
+const CACHE_NAME = 'thaiplc-v2-shell-v10';
 const SHELL_ASSETS = [
   '/assets/css/app.css',
   '/assets/css/dashboard.css',

@@ -27,6 +27,7 @@ const SYNC_TABLES = [
   { name: 'runtime_state', limit: 0 },
   { name: 'totalizer_state', limit: 0 },
   { name: 'i18n_cache', limit: 5000, orderBy: 'updated DESC' },
+  { name: 'uploaded_files', limit: 0 },
   { name: 'audit_log', limit: 5000, orderBy: 'id DESC' },
   { name: 'logs', limit: 20000, orderBy: 'ts DESC' }
 ];
@@ -104,7 +105,7 @@ class TursoSync {
         Authorization: `Bearer ${this.token}`
       },
       body: JSON.stringify({ requests }),
-      signal: AbortSignal.timeout(20000)
+      signal: AbortSignal.timeout(30000)
     });
     if (!res.ok) {
       const txt = await res.text().catch(() => '');
@@ -209,6 +210,7 @@ class TursoSync {
       this.db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => r.name)
     );
     const batch = [];
+    let batchBytes = 0;
     for (const t of SYNC_TABLES) {
       if (!localTables.has(t.name)) continue;
       const rows = this.db.prepare(`SELECT * FROM ${t.name}${t.orderBy ? ' ORDER BY ' + t.orderBy : ''}${t.limit ? ' LIMIT ' + t.limit : ''}`).all();
@@ -218,13 +220,23 @@ class TursoSync {
       const ph = cols.map(() => '?').join(',');
       const sql = `INSERT OR REPLACE INTO ${t.name} (${colsSql}) VALUES (${ph})`;
       for (const r of rows) {
-        batch.push({ sql, args: cols.map((c) => r[c]) });
-        if (batch.length >= 80) {
+        const item = { sql, args: cols.map((c) => r[c]) };
+        const itemBytes = this._stmtBytes(item);
+        if (batch.length && (batch.length >= 80 || batchBytes + itemBytes > 4 * 1024 * 1024)) {
           await this.pipeline(batch.splice(0, batch.length));
+          batchBytes = 0;
         }
+        batch.push(item);
+        batchBytes += itemBytes;
       }
     }
     if (batch.length) await this.pipeline(batch);
+  }
+
+  _stmtBytes(s) {
+    let n = String(s.sql || '').length + 64;
+    if (s.args) for (const a of s.args) n += typeof a === 'string' ? a.length : 16;
+    return n;
   }
 
   attach() {
@@ -273,7 +285,14 @@ class TursoSync {
     this.flushing = true;
     try {
       while (this.queue.length) {
-        const chunk = this.queue.slice(0, 80);
+        const chunk = [];
+        let bytes = 0;
+        for (let i = 0; i < this.queue.length && chunk.length < 80; i++) {
+          const b = this._stmtBytes(this.queue[i]);
+          if (chunk.length > 0 && bytes + b > 4 * 1024 * 1024) break;
+          chunk.push(this.queue[i]);
+          bytes += b;
+        }
         await this.pipeline(chunk);
         this.queue.splice(0, chunk.length);
         this.totalSynced += chunk.length;

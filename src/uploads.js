@@ -55,9 +55,19 @@ function decodeDataUri(dataUrl) {
 }
 
 class UploadManager {
-  constructor(baseDir) {
+  constructor(baseDir, store = null) {
     this.dir = path.resolve(baseDir);
-    fs.mkdirSync(this.dir, { recursive: true });
+    this.db = store ? (store.db || store) : null;
+    try { fs.mkdirSync(this.dir, { recursive: true }); } catch {}
+    if (this.db) {
+      this.db.exec(`CREATE TABLE IF NOT EXISTS uploaded_files (
+        name TEXT PRIMARY KEY,
+        mime TEXT NOT NULL,
+        data TEXT NOT NULL,
+        size INTEGER DEFAULT 0,
+        created INTEGER NOT NULL
+      )`);
+    }
   }
 
   saveDataUrl(dataUrl, { prefix = 'img', maxBytes = 2 * 1024 * 1024 } = {}) {
@@ -71,26 +81,59 @@ class UploadManager {
     const safePrefix = String(prefix || 'img').replace(/[^a-z0-9_-]/gi, '').slice(0, 12) || 'img';
     const name = `${safePrefix}_${crypto.randomBytes(6).toString('hex')}${det.ext}`;
     const full = path.join(this.dir, name);
-    fs.writeFileSync(full, det.buf);
+    try {
+      fs.mkdirSync(this.dir, { recursive: true });
+      fs.writeFileSync(full, det.buf);
+    } catch {}
+    if (this.db) {
+      this.db.prepare(
+        'INSERT OR REPLACE INTO uploaded_files (name, mime, data, size, created) VALUES (?,?,?,?,?)'
+      ).run(name, det.mime, det.buf.toString('base64'), det.buf.length, Date.now());
+    }
     return { name, url: `/uploads/${name}`, mime: det.mime, size: det.buf.length };
   }
 
   resolve(filename) {
     const base = path.basename(String(filename || ''));
     if (!SAFE_NAME_RE.test(base)) return null;
+    const ext = path.extname(base).toLowerCase();
+    const isSvg = ext === '.svg';
     const full = path.resolve(this.dir, base);
     if (!full.startsWith(this.dir + path.sep)) return null;
-    if (!fs.existsSync(full)) return null;
-    const ext = path.extname(base).toLowerCase();
-    return { full, mime: MIME_MAP[ext] || 'application/octet-stream', isSvg: ext === '.svg' };
+    if (fs.existsSync(full)) {
+      return { full, mime: MIME_MAP[ext] || 'application/octet-stream', isSvg };
+    }
+    if (this.db) {
+      const row = this.db.prepare('SELECT mime, data FROM uploaded_files WHERE name=?').get(base);
+      if (row && row.data) {
+        const buf = Buffer.from(row.data, 'base64');
+        try {
+          fs.mkdirSync(this.dir, { recursive: true });
+          fs.writeFileSync(full, buf);
+        } catch {}
+        return { full, buf, mime: row.mime || MIME_MAP[ext] || 'application/octet-stream', isSvg };
+      }
+    }
+    return null;
   }
 
   removeByUrl(url) {
     const m = String(url || '').match(/^\/uploads\/([a-z0-9_.-]+)$/);
     if (!m) return false;
-    const info = this.resolve(m[1]);
-    if (!info) return false;
-    try { fs.unlinkSync(info.full); return true; } catch { return false; }
+    const base = path.basename(m[1]);
+    if (!SAFE_NAME_RE.test(base)) return false;
+    let removed = false;
+    if (this.db) {
+      try {
+        const r = this.db.prepare('DELETE FROM uploaded_files WHERE name=?').run(base);
+        if (r && r.changes > 0) removed = true;
+      } catch {}
+    }
+    const full = path.resolve(this.dir, base);
+    if (full.startsWith(this.dir + path.sep) && fs.existsSync(full)) {
+      try { fs.unlinkSync(full); removed = true; } catch {}
+    }
+    return removed;
   }
 }
 
